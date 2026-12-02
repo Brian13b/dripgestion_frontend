@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import clsx from 'clsx';
-import { AuthProvider, AuthContext } from './context/AuthContext';
-import { TenantProvider } from './context/TenantContext';
+import { AuthContext } from './context/AuthContext';
+import { AuthProvider } from './context/AuthProvider';
+import { TenantProvider } from './context/TenantProvider';
 import { BottomNav } from './components/layout/BottomNav';
 import { Sidebar } from './components/layout/Sidebar';
 import { Dashboard } from './features/dashboard/Dashboard';

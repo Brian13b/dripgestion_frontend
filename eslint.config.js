@@ -23,7 +23,12 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Sin eslint-plugin-react, ESLint no cuenta como "uso" lo que solo aparece en JSX
+      // (<Icon />, <motion.div />): se ignoran componentes (Mayúscula) y `motion`.
+      'no-unused-vars': ['error', {
+        varsIgnorePattern: '^([A-Z_]|motion$)',
+        argsIgnorePattern: '^[A-Z_]',
+      }],
     },
   },
 ])

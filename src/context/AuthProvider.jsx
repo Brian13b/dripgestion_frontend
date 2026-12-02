@@ -1,31 +1,31 @@
-import React, { createContext, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
 import { authService } from '../api/authService';
-
-export const AuthContext = createContext();
+import { AuthContext } from './AuthContext';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     const token = authService.getToken();
     if (token) {
       try {
         const userData = await authService.getMe();
         setUser(userData);
-      } catch (error) {
+      } catch {
         authService.logout();
       }
     }
     setLoading(false);
-  };
+  }, []);
 
-  useEffect(() => { checkAuth(); }, []);
+  useEffect(() => {
+    const id = setTimeout(checkAuth, 0);
+    return () => clearTimeout(id);
+  }, [checkAuth]);
 
   const login = async (username, password, tenantId) => {
-    const data = await authService.login(username, password, tenantId);
+    await authService.login(username, password, tenantId);
     const userData = await authService.getMe();
     setUser(userData);
     return userData;

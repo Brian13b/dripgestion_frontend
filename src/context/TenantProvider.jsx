@@ -1,8 +1,5 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-
-export const TenantContext = createContext(null);
-
-export const useTenant = () => useContext(TenantContext);
+import React, { useState, useEffect } from 'react';
+import { TenantContext } from './TenantContext';
 
 const ROOT_DOMAINS = [
   'localhost',
