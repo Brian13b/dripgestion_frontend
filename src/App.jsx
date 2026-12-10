@@ -53,7 +53,7 @@ const RequireEmpresa = ({ adminOnly = false }) => {
   return (
     <div
       className={clsx(
-        'min-h-screen bg-background text-primary-dark pb-20 lg:pb-8 overflow-x-hidden transition-all duration-300',
+        'min-h-screen bg-background text-primary-dark pb-20 lg:pb-8 overflow-x-clip transition-all duration-300',
         sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'
       )}
     >
@@ -78,7 +78,7 @@ const RequireCliente = () => {
 
   return (
     <div className="min-h-screen bg-sand-200 flex justify-center selection:bg-primary-light selection:text-primary-dark">
-      <div className="w-full max-w-md bg-background min-h-screen relative shadow-2xl overflow-x-hidden">
+      <div className="w-full max-w-md bg-background min-h-screen relative shadow-2xl overflow-x-clip">
         <Outlet />
       </div>
     </div>
