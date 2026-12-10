@@ -8,17 +8,25 @@ import { Package, Users, DollarSign, TrendingUp, ChevronRight, Droplet, MapPin, 
 import { dashboardService } from '../../api/dashboardService';
 import { Button } from '../../components/primitives/Button';
 
+const pesos = (n) => {
+  const monto = Number(n || 0);
+  // Centavos solo cuando los hay, y siempre con dos cifras.
+  return `$${monto.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(monto) ? 0 : 2, maximumFractionDigits: 2 })}`;
+};
+
 const StatCard = ({ title, value, subtext, icon, isPrimary = false }) => {
   const IconComponent = icon;
+  // El valor se achica según el ancho de la tarjeta y su largo: un monto grande no se sale.
+  const tamanoValor = `min(3rem, ${(160 / Math.max(String(value).length, 1)).toFixed(1)}cqi)`;
   return (
     <div
-      className={`p-6 rounded-3xl shadow-sm border flex flex-col justify-between transition-transform hover:-translate-y-1 ${
+      className={`min-w-0 p-4 md:p-6 rounded-3xl shadow-sm border flex flex-col justify-between transition-transform hover:-translate-y-1 ${
         isPrimary
           ? 'bg-primary text-white border-primary shadow-primary/20'
           : 'bg-white border-primary-light/20'
       }`}
     >
-      <div className="flex items-center space-x-3 mb-4 opacity-90">
+      <div className="flex flex-wrap items-center gap-3 mb-4 opacity-90">
         <div
           className={`p-2 rounded-xl ${
             isPrimary ? 'bg-white/20' : 'bg-primary/10 text-primary'
@@ -30,8 +38,11 @@ const StatCard = ({ title, value, subtext, icon, isPrimary = false }) => {
           {title}
         </span>
       </div>
-      <div>
-        <h3 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight">
+      <div style={{ containerType: 'inline-size' }}>
+        <h3
+          className="font-black tracking-tight leading-tight whitespace-nowrap"
+          style={{ fontSize: tamanoValor }}
+        >
           {value}
         </h3>
         {subtext && (
@@ -84,7 +95,7 @@ export const Dashboard = () => {
       />
 
       <PageContent>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
           {/* VISTA DE ADMIN */}
           {isAdmin ? (
             <>
@@ -105,13 +116,13 @@ export const Dashboard = () => {
               />
               <StatCard
                 title="Recaudación Hoy"
-                value={`$${stats.recaudacion_hoy}`}
+                value={pesos(stats.recaudacion_hoy)}
                 icon={DollarSign}
                 isPrimary
               />
               <StatCard
                 title="Deuda en Calle"
-                value={`$${stats.saldos_pendientes || stats.deuda_en_calle || 0}`}
+                value={pesos(stats.saldos_pendientes || stats.deuda_en_calle)}
                 icon={TrendingUp}
               />
             </>
