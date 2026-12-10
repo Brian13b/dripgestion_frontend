@@ -23,6 +23,12 @@ export const clientesService = {
     return response.data;
   },
   
+  // Movimientos del cliente y resumen para su ficha
+  getHistorial: async (id, params) => {
+    const response = await api.get(`/clientes/${id}/movimientos`, { params });
+    return response.data;
+  },
+  
   // Crear
   create: async (data) => {
     const response = await api.post('/clientes', data);

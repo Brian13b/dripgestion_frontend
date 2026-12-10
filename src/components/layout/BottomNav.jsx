@@ -32,7 +32,7 @@ export const BottomNav = () => {
     <div className="lg:hidden fixed bottom-0 left-0 z-50 w-full h-16 md:h-20 bg-white border-t border-primary-light/30 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] pb-safe">
       <div className="flex h-full w-full max-w-3xl mx-auto justify-around items-center px-2">
         <NavItem to="/dashboard" icon={LayoutGrid} label="Inicio" />
-        <NavItem to="/clientes" icon={Users} label="Clientes" />
+        <NavItem to="/clientes" matchPrefixes={['/clientes']} icon={Users} label="Clientes" />
         <NavItem
           to="/recorridos"
           icon={MapPin}

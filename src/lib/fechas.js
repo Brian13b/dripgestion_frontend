@@ -37,3 +37,12 @@ export const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export const DIAS_LARGOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 export const formatear = (d, opciones) => d.toLocaleDateString('es-AR', opciones);
+
+/** "hoy", "ayer" o "hace N días", contando días de calendario locales. */
+export const haceCuanto = (instante) => {
+  if (!instante) return null;
+  const dia = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const n = Math.round((dia(new Date()) - dia(new Date(instante))) / 86_400_000);
+  if (n <= 0) return 'hoy';
+  return n === 1 ? 'ayer' : `hace ${n} días`;
+};
