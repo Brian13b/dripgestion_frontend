@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { Tag, Save, Package, Plus, X, Eye, EyeOff, Recycle, Box, Layers } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { productosService } from '../../api/productoService';
-import { DispensersTab } from '../equipos/DispensersTab';
+import { AlquileresTab } from '../equipos/AlquileresTab';
 
 const UNIDADES_MEDIDA = [
   { value: 'unidad', label: 'Unidad' },
@@ -197,8 +197,8 @@ export const PreciosView = () => {
         title="Catálogo y Envases"
         subtitle="Precios y retornables"
         actions={
-          tabActiva === 'dispensers' ? (
-            <HeaderAction icon={Plus} label="Nuevo Dispenser" onClick={() => setCreandoEquipo(true)} />
+          tabActiva === 'alquileres' ? (
+            <HeaderAction icon={Plus} label="Nuevo Equipo" onClick={() => setCreandoEquipo(true)} />
           ) : tabActiva === 'productos' ? (
             <HeaderAction
               icon={mostrandoFormProducto ? X : Plus}
@@ -230,12 +230,12 @@ export const PreciosView = () => {
               options={[
                 { value: 'productos', label: 'Productos' },
                 { value: 'envases', label: 'Envases' },
-                { value: 'dispensers', label: 'Dispensers' },
+                { value: 'alquileres', label: 'Alquileres' },
               ]}
             />
 
-            {tabActiva === 'dispensers' ? (
-              <DispensersTab creando={creandoEquipo} onCerrarAlta={() => setCreandoEquipo(false)} />
+            {tabActiva === 'alquileres' ? (
+              <AlquileresTab creando={creandoEquipo} onCerrarAlta={() => setCreandoEquipo(false)} />
             ) : tabActiva === 'productos' ? (
               <>
                 {/* FORMULARIO NUEVO PRODUCTO */}

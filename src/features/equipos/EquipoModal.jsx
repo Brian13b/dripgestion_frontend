@@ -4,9 +4,9 @@ import { Button } from '../../components/primitives/Button';
 import { useConfirm } from '../../components/primitives/ConfirmContext';
 import { equiposService } from '../../api/equipoService';
 import { notify } from '../../lib/notify';
-import { ESTADOS } from './textos';
+import { ESTADOS, nombreEquipo } from './textos';
 
-// A dónde puede pasar un dispenser desde cada estado (la entrega a un cliente se hace en su ficha).
+// A dónde puede pasar un equipo desde cada estado (la entrega a un cliente se hace en su ficha).
 const CAMBIOS = {
   deposito: [['reparacion', 'Mandar a reparación'], ['baja', 'Dar de baja']],
   cliente: [['deposito', 'Retirar al depósito'], ['reparacion', 'Retirar a reparación']],
@@ -14,7 +14,7 @@ const CAMBIOS = {
   baja: [['deposito', 'Volver al depósito']],
 };
 
-/** Alta (sin `equipo`) o edición de un dispenser. Se monta solo mientras está abierto. */
+/** Alta (sin `equipo`) o edición de un equipo. Se monta solo mientras está abierto. */
 export const EquipoModal = ({ equipo, onClose, onGuardado }) => {
   const confirm = useConfirm();
   const [datos, setDatos] = useState({
@@ -34,7 +34,7 @@ export const EquipoModal = ({ equipo, onClose, onGuardado }) => {
       onGuardado();
       onClose();
     } catch (error) {
-      notify.error(error, 'No se pudo guardar el dispenser');
+      notify.error(error, 'No se pudo guardar el equipo');
     } finally {
       setGuardando(false);
     }
@@ -45,35 +45,35 @@ export const EquipoModal = ({ equipo, onClose, onGuardado }) => {
     const cuerpo = { ...datos, cuota: Number(datos.cuota || 0) };
     ejecutar(
       () => (equipo ? equiposService.update(equipo.id, cuerpo) : equiposService.create(cuerpo)),
-      equipo ? 'Dispenser actualizado' : 'Dispenser agregado',
+      equipo ? 'Equipo actualizado' : 'Equipo agregado',
     );
   };
 
   const cambiar = async (estado, etiqueta) => {
-    if (!(await confirm({ title: etiqueta, message: `Dispenser ${equipo.codigo}`, confirmLabel: etiqueta }))) return;
-    ejecutar(() => equiposService.cambiarEstado(equipo.id, estado), 'Dispenser actualizado');
+    if (!(await confirm({ title: etiqueta, message: nombreEquipo(equipo), confirmLabel: etiqueta }))) return;
+    ejecutar(() => equiposService.cambiarEstado(equipo.id, estado), 'Equipo actualizado');
   };
 
   return (
     <Modal onClose={onClose}>
       <ModalHeader
-        title={equipo ? equipo.codigo : 'Nuevo dispenser'}
+        title={equipo ? nombreEquipo(equipo) : 'Nuevo equipo'}
         subtitle={equipo && [ESTADOS[equipo.estado], equipo.cliente_nombre].filter(Boolean).join(' · ')}
         onClose={onClose}
       />
       <div className="overflow-y-auto p-6">
         <form id="equipo-form" onSubmit={guardar} className="space-y-4">
           <label className="block text-xs font-bold text-secondary uppercase">
+            Qué es
+            <input required maxLength={100} className="field mt-1" placeholder="Ej: Dispenser frío/calor, heladera, chopera" {...campo('descripcion')} />
+          </label>
+          <label className="block text-xs font-bold text-secondary uppercase">
             Código o número
             <input required maxLength={30} className="field mt-1" placeholder="Ej: D-001" {...campo('codigo')} />
           </label>
           <label className="block text-xs font-bold text-secondary uppercase">
-            Descripción
-            <input maxLength={100} className="field mt-1" placeholder="Ej: Frío/calor" {...campo('descripcion')} />
-          </label>
-          <label className="block text-xs font-bold text-secondary uppercase">
             Cuota mensual ($)
-            <input type="number" min="0" step="0.01" className="field mt-1" placeholder="0 = comodato" {...campo('cuota')} />
+            <input type="number" min="0" step="0.01" className="field mt-1" placeholder="0 = prestado" {...campo('cuota')} />
           </label>
           <label className="block text-xs font-bold text-secondary uppercase">
             Notas
