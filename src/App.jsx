@@ -9,6 +9,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { Login } from './features/auth/Login';
 import { ClientesList } from './features/clientes/ClientesList';
+import { ClienteDetalle } from './features/clientes/ClienteDetalle';
 import { RecorridosList } from './features/logistica/RecorridosList';
 import { RecorridoModal } from './features/logistica/RecorridoModal';
 import { RepartoView } from './features/reparto/RepartoView';
@@ -104,6 +105,7 @@ function AppRoutes() {
       <Route element={<RequireEmpresa />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/clientes" element={<ClientesList />} />
+        <Route path="/clientes/:id" element={<ClienteDetalle />} />
         <Route path="/recorridos" element={<RecorridosList />} />
         <Route path="/calendario" element={<CalendarioView />} />
         <Route path="/reparto/:id" element={<RepartoView />} />

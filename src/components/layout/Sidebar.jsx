@@ -103,7 +103,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
       {/* Navegación Principal */}
       <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
         <SidebarItem to="/dashboard" icon={LayoutGrid} label="Inicio" collapsed={collapsed} />
-        <SidebarItem to="/clientes" icon={Users} label="Clientes" collapsed={collapsed} />
+        <SidebarItem to="/clientes" matchPrefixes={['/clientes']} icon={Users} label="Clientes" collapsed={collapsed} />
         <SidebarItem to="/recorridos" icon={MapPin} label="Rutas y Repartos" collapsed={collapsed} matchPrefixes={['/recorridos', '/reparto']} />
         <SidebarItem to="/calendario" icon={CalendarDays} label="Calendario" collapsed={collapsed} />
         <SidebarItem to="/historial" icon={History} label="Historial del Día" collapsed={collapsed} />
