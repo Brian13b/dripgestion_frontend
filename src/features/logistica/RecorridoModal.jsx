@@ -59,11 +59,11 @@ export const RecorridoModal = ({ recorrido, clientes, onClose, onComenzar }) => 
         <div className="p-4 overflow-y-auto space-y-3 flex-1 bg-white scrollbar-thin">
           {clientesEnVistaPrevia.map((cliente, index) => (
             <div key={cliente.id} className="flex items-center justify-between bg-background p-3 md:p-4 rounded-2xl border border-primary-light/30 hover:border-primary transition-colors group">
-              <div className="flex items-center space-x-4 overflow-hidden">
-                <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">{index + 1}</div>
-                <div>
-                  <p className="font-bold text-primary-dark text-base md:text-lg tracking-wide leading-none mb-1 truncate">{cliente.nombre_negocio}</p>
-                  <p className="text-xs md:text-sm text-secondary truncate w-32 md:w-56">{cliente.direccion}</p>
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm sm:text-lg shrink-0 shadow-sm">{index + 1}</div>
+                <div className="min-w-0">
+                  <p className="font-bold text-primary-dark text-base md:text-lg tracking-wide leading-tight mb-1 line-clamp-2">{cliente.nombre_negocio}</p>
+                  <p className="text-xs md:text-sm text-secondary truncate">{cliente.direccion}</p>
                 </div>
               </div>
               <div className="flex space-x-1 shrink-0 ml-2">

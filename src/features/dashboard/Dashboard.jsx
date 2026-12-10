@@ -7,12 +7,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { Package, Users, DollarSign, TrendingUp, ChevronRight, Droplet, MapPin, Recycle } from 'lucide-react';
 import { dashboardService } from '../../api/dashboardService';
 import { Button } from '../../components/primitives/Button';
-
-const pesos = (n) => {
-  const monto = Number(n || 0);
-  // Centavos solo cuando los hay, y siempre con dos cifras.
-  return `$${monto.toLocaleString('es-AR', { minimumFractionDigits: Number.isInteger(monto) ? 0 : 2, maximumFractionDigits: 2 })}`;
-};
+import { pesos } from '../../lib/dinero';
 
 const StatCard = ({ title, value, subtext, icon, isPrimary = false }) => {
   const IconComponent = icon;
