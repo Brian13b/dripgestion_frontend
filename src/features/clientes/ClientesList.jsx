@@ -14,6 +14,7 @@ import { userService } from '../../api/userService';
 import { AuthContext } from '../../context/AuthContext';
 import { ClienteModal } from './ClienteModal';
 import { CobroModal } from './CobroModal';
+import { textoEnvases } from '../../lib/envases';
 
 const POR_PAGINA = 25;
 const SIN = '__sin__'; // valor del filtro: "sin zona" / "sin repartidor"
@@ -123,7 +124,7 @@ export const ClientesList = () => {
       return c.envases_detalle.map((e) => ({ key: e.tipo_envase_id, cantidad: e.cantidad, nombre: e.nombre }));
     }
     return Object.entries(c.stock_envases || {})
-      .filter(([, cant]) => Number(cant) > 0)
+      .filter(([, cant]) => Number(cant) !== 0)
       .map(([id, cant]) => ({ key: id, cantidad: cant, nombre: mapaEnvases[id] || 'Envases' }));
   };
 
@@ -131,7 +132,7 @@ export const ClientesList = () => {
     if (e === 'deuda') return c.saldo_dinero > 0;
     if (e === 'aldia') return c.saldo_dinero === 0;
     if (e === 'favor') return c.saldo_dinero < 0;
-    if (e === 'envases') return envasesDe(c).length > 0;
+    if (e === 'envases') return envasesDe(c).some((x) => x.cantidad > 0);
     return true;
   };
 
@@ -237,7 +238,7 @@ export const ClientesList = () => {
       <div className="flex flex-wrap gap-1.5">
         {items.map((e) => (
           <span key={e.key} className="bg-primary/10 text-primary-dark px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap">
-            {e.cantidad} {e.nombre}
+            {textoEnvases(e.cantidad, e.nombre)}
           </span>
         ))}
       </div>
