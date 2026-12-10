@@ -37,7 +37,7 @@ export const BottomNav = () => {
           to="/recorridos"
           icon={MapPin}
           label="Rutas"
-          matchPrefixes={['/recorridos', '/reparto']}
+          matchPrefixes={['/recorridos', '/reparto', '/calendario']}
         />
         {isAdmin && <NavItem to="/precios" icon={Tag} label="Precios" />}
         <NavItem
