@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Clock, PackageOpen, Pencil, Plus, Truck } from 'lucide-react';
+import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Clock, PackageOpen, Pencil, Plus, Truck, Undo2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { PageHeader, HeaderAction } from '../../components/primitives/PageHeader';
 import { PageContent } from '../../components/primitives/PageContent';
@@ -15,6 +15,7 @@ import {
   DIAS_CORTOS, addDays, addMonths, formatear, hhmm, inicioDeMes, inicioDeSemana, mismoDia, toISO,
 } from '../../lib/fechas';
 import { TurnoModal } from './TurnoModal';
+import { DeshacerModal } from './DeshacerModal';
 
 const VISTAS = [
   { value: 'mes', label: 'Mensual' },
@@ -83,6 +84,31 @@ const TurnoCard = ({ turno, onEditar, mostrarFecha = false }) => (
   </article>
 );
 
+/** Tarjeta para las columnas angostas de la vista semanal: toda ella abre el turno. */
+const TurnoCompacto = ({ turno, onEditar }) => {
+  const Tag = onEditar ? 'button' : 'article';
+  return (
+    <Tag
+      {...(onEditar && { type: 'button', onClick: () => onEditar(turno), title: 'Editar turno' })}
+      className={clsx(
+        'block w-full text-left bg-white rounded-xl border border-sand-100 shadow-sm p-2 space-y-1.5',
+        onEditar && 'cursor-pointer hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+      )}
+    >
+      <span className="block text-xs font-bold text-primary tabular-nums">{hhmm(turno.hora_desde)}–{hhmm(turno.hora_hasta)}</span>
+      <span className="block text-sm font-bold text-primary-dark leading-tight line-clamp-3 break-words">{turno.recorrido_nombre}</span>
+      <span className="block space-y-0.5">
+        {turno.repartidores.map((r) => (
+          <span key={r.user_id} className="flex items-center gap-1 text-[11px] font-bold text-secondary" title={r.rol === 'conductor' ? 'Conduce' : 'Ayuda a descargar'}>
+            {r.rol === 'conductor' ? <Truck size={12} className="shrink-0 text-primary" /> : <PackageOpen size={12} className="shrink-0" />}
+            <span className="truncate">{r.nombre}</span>
+          </span>
+        ))}
+      </span>
+    </Tag>
+  );
+};
+
 export const CalendarioView = () => {
   const { user } = useContext(AuthContext);
   const esAdmin = user?.role?.toLowerCase() === 'admin';
@@ -96,6 +122,7 @@ export const CalendarioView = () => {
   const [filtroRuta, setFiltroRuta] = useState('');
   const [filtroRepartidor, setFiltroRepartidor] = useState('');
   const [modal, setModal] = useState(null); // { modo, turno?, fecha? }
+  const [deshaciendo, setDeshaciendo] = useState(false);
 
   const [desde, hasta] = useMemo(() => rangoDe(vista, ref), [vista, ref]);
   const desdeISO = toISO(desde);
@@ -177,7 +204,7 @@ export const CalendarioView = () => {
           return (
             <button
               key={toISO(d)} type="button" onClick={() => irADia(d)}
-              aria-label={`${formatear(d, { weekday: 'long', day: 'numeric', month: 'long' })}: ${lista.length} turnos`}
+              aria-label={`${formatear(d, { weekday: 'long', day: 'numeric', month: 'long' })}: ${lista.length} ${lista.length === 1 ? 'turno' : 'turnos'}`}
               className={clsx(
                 'min-h-16 md:min-h-28 p-1.5 md:p-2 border-b border-r border-sand-100 text-left align-top cursor-pointer transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset',
                 fueraDelMes && 'bg-sand-50/70 text-secondary/60',
@@ -218,13 +245,13 @@ export const CalendarioView = () => {
         const lista = porDia[toISO(d)] || [];
         const esHoy = mismoDia(d, hoy);
         return (
-          <section key={toISO(d)} className={clsx('rounded-2xl border p-2.5 space-y-2 md:min-h-48', esHoy ? 'border-primary bg-primary/5' : 'border-sand-100 bg-sand-50/60')}>
+          <section key={toISO(d)} className={clsx('min-w-0 rounded-2xl border p-2.5 md:p-1.5 space-y-2 md:min-h-48', esHoy ? 'border-primary bg-primary/5' : 'border-sand-100 bg-sand-50/60')}>
             <button type="button" onClick={() => irADia(d)} className="w-full text-left cursor-pointer group">
               <p className="text-xs font-bold uppercase tracking-wider text-secondary">{formatear(d, { weekday: 'short' })}</p>
               <p className={clsx('text-lg font-black group-hover:text-primary', esHoy ? 'text-primary' : 'text-primary-dark')}>{d.getDate()}</p>
             </button>
             {lista.length === 0 && <p className="text-xs text-secondary/70 font-medium">Sin salidas</p>}
-            {lista.map((t) => <TurnoCard key={t.id} turno={t} onEditar={editar} />)}
+            {lista.map((t) => <TurnoCompacto key={t.id} turno={t} onEditar={editar} />)}
           </section>
         );
       })}
@@ -269,7 +296,7 @@ export const CalendarioView = () => {
           </div>
         </div>
 
-        <h2 className="text-xl md:text-2xl font-black text-primary-dark capitalize tracking-tight">{tituloDe(vista, ref)}</h2>
+        <h2 className="text-xl md:text-2xl font-black text-primary-dark first-letter:uppercase tracking-tight">{tituloDe(vista, ref)}</h2>
 
         <div className="flex flex-col sm:flex-row gap-2">
           <select className="field sm:max-w-60 cursor-pointer" value={filtroRuta} onChange={(e) => setFiltroRuta(e.target.value)} aria-label="Filtrar por ruta">
@@ -281,6 +308,11 @@ export const CalendarioView = () => {
               <option value="">Todos los repartidores</option>
               {repartidores.map((r) => <option key={r.id} value={r.id}>{r.full_name || r.username}</option>)}
             </select>
+          )}
+          {puedeProgramar && (
+            <Button variant="secondary" size="md" className="sm:ml-auto" onClick={() => setDeshaciendo(true)}>
+              <Undo2 size={18} /> Deshacer programación
+            </Button>
           )}
         </div>
 
@@ -294,6 +326,15 @@ export const CalendarioView = () => {
           </div>
         )}
       </PageContent>
+
+      {deshaciendo && (
+        <DeshacerModal
+          recorridos={recorridos}
+          recorridoInicial={filtroRuta}
+          onClose={() => setDeshaciendo(false)}
+          onSaved={cargar}
+        />
+      )}
 
       {modal && (
         <TurnoModal

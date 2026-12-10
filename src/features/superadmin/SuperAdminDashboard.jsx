@@ -234,7 +234,7 @@ export default function SuperAdminDashboard() {
                 <input
                   type="password"
                   required
-                  placeholder="••••••••"
+                  placeholder="Mínimo 8 caracteres"
                   value={formData.admin_password}
                   onChange={(e) => setFormData({ ...formData, admin_password: e.target.value })}
                   className="field"

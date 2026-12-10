@@ -13,6 +13,7 @@ import { productosService } from '../../api/productoService';
 import { ClienteModal } from '../clientes/ClienteModal';
 import { useTenant } from '../../context/TenantContext';
 import { notify } from '../../lib/notify';
+import { textoEnvases } from '../../lib/envases';
 
 export const RepartoView = () => {
   const { id } = useParams();
@@ -335,7 +336,7 @@ export const RepartoView = () => {
 
   const totalEnvasesCliente = Object.values(
     clienteActual.stock_envases || {}
-  ).reduce((a, b) => a + Number(b || 0), 0);
+  ).reduce((a, b) => a + Math.max(Number(b || 0), 0), 0);
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans">
@@ -395,7 +396,7 @@ export const RepartoView = () => {
                       key={e.tipo_envase_id}
                       className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md"
                     >
-                      {e.cantidad} {e.nombre}
+                      {textoEnvases(e.cantidad, e.nombre)}
                     </span>
                   ))}
                 </div>

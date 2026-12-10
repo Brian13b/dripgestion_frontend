@@ -6,6 +6,7 @@ import { Clock, Banknote, FileText, CreditCard, Calendar as CalendarIcon, BookOp
 import { recorridoService } from '../../api/recorridoService';
 import { AuthContext } from '../../context/AuthContext';
 import { userService } from '../../api/userService';
+import { pesos } from '../../lib/dinero';
 
 const getFechaLocalHoy = () => {
   const hoy = new Date();
@@ -142,14 +143,14 @@ export const HistorialView = () => {
               <h2 className="text-lg font-bold text-primary-dark uppercase tracking-widest mb-4 flex items-center border-b border-primary-light/30 pb-3">
                  <CalendarDays size={22} className="mr-2 text-primary"/> Total Acumulado del Mes
               </h2>
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div><p className="text-xs md:text-sm font-bold text-secondary uppercase tracking-wider mb-1">Efectivo</p><p className="text-2xl md:text-4xl font-black text-success">${resumenMes.efectivo}</p></div>
-                <div className="border-x border-primary-light/30"><p className="text-xs md:text-sm font-bold text-secondary uppercase tracking-wider mb-1">Transferencia</p><p className="text-2xl md:text-4xl font-black text-primary">${resumenMes.transferencia}</p></div>
-                <div><p className="text-xs md:text-sm font-bold text-secondary uppercase tracking-wider mb-1">Fiado</p><p className="text-2xl md:text-4xl font-black text-orange-500">${resumenMes.fiado}</p></div>
+              <div className="grid grid-cols-3 gap-1 sm:gap-3 text-center">
+                <div><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Efectivo</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-success">{pesos(resumenMes.efectivo)}</p></div>
+                <div className="border-x border-primary-light/30"><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Transferencia</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-primary">{pesos(resumenMes.transferencia)}</p></div>
+                <div><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Fiado</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-orange-500">{pesos(resumenMes.fiado)}</p></div>
               </div>
               {resumenMes.visitas_excepcionales > 0 && (
                 <p className="mt-4 pt-3 border-t border-primary-light/30 text-sm font-semibold text-secondary text-center">
-                  {resumenMes.visitas_excepcionales} visita{resumenMes.visitas_excepcionales === 1 ? '' : 's'} excepcional{resumenMes.visitas_excepcionales === 1 ? '' : 'es'} este mes · ${resumenMes.cobrado_en_visitas_excepcionales} cobrados (incluidos arriba)
+                  {resumenMes.visitas_excepcionales} visita{resumenMes.visitas_excepcionales === 1 ? '' : 's'} excepcional{resumenMes.visitas_excepcionales === 1 ? '' : 'es'} este mes · {pesos(resumenMes.cobrado_en_visitas_excepcionales)} cobrados (incluidos arriba)
                 </p>
               )}
             </div>
@@ -160,9 +161,9 @@ export const HistorialView = () => {
         <div>
           <h2 className="text-lg font-bold text-secondary uppercase tracking-widest mb-3 ml-2">Resumen del {fechaFiltro.split('-').reverse().join('/')}</h2>
           <div className="grid grid-cols-3 gap-3 md:gap-6">
-            <div className="bg-success text-white p-4 md:p-6 rounded-3xl shadow-sm border border-success/50 flex flex-col items-center text-center"><Banknote size={24} className="mb-2 opacity-80" /><p className="text-xs md:text-sm font-bold opacity-90 tracking-wider">Efectivo</p><p className="text-2xl md:text-4xl font-black mt-1">${totalEfectivoDia}</p></div>
-            <div className="bg-primary text-white p-4 md:p-6 rounded-3xl shadow-sm border border-primary-light/50 flex flex-col items-center text-center"><CreditCard size={24} className="mb-2 opacity-80" /><p className="text-xs md:text-sm font-bold opacity-90 tracking-wider">Transf.</p><p className="text-2xl md:text-4xl font-black mt-1">${totalTransferenciaDia}</p></div>
-            <div className="bg-white text-primary-dark p-4 md:p-6 rounded-3xl shadow-sm border border-primary-light/30 flex flex-col items-center text-center"><BookOpen size={24} className="mb-2 text-secondary" /><p className="text-xs md:text-sm font-bold text-secondary tracking-wider">A Cuenta</p><p className="text-2xl md:text-4xl font-black mt-1 text-primary-dark">${totalFiadoDia}</p></div>
+            <div className="bg-success text-white min-w-0 px-1.5 py-4 md:p-6 rounded-3xl shadow-sm border border-success/50 flex flex-col items-center text-center"><Banknote size={24} className="mb-2 opacity-80" /><p className="text-xs md:text-sm font-bold opacity-90 tracking-wider">Efectivo</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black mt-1">{pesos(totalEfectivoDia)}</p></div>
+            <div className="bg-primary text-white min-w-0 px-1.5 py-4 md:p-6 rounded-3xl shadow-sm border border-primary-light/50 flex flex-col items-center text-center"><CreditCard size={24} className="mb-2 opacity-80" /><p className="text-xs md:text-sm font-bold opacity-90 tracking-wider">Transf.</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black mt-1">{pesos(totalTransferenciaDia)}</p></div>
+            <div className="bg-white text-primary-dark min-w-0 px-1.5 py-4 md:p-6 rounded-3xl shadow-sm border border-primary-light/30 flex flex-col items-center text-center"><BookOpen size={24} className="mb-2 text-secondary" /><p className="text-xs md:text-sm font-bold text-secondary tracking-wider">A Cuenta</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black mt-1 text-primary-dark">{pesos(totalFiadoDia)}</p></div>
           </div>
         </div>
 
@@ -185,7 +186,7 @@ export const HistorialView = () => {
                     )}
                   </div>
                   <div className="text-right">
-                    <span className={`font-black text-2xl block ${mov.metodo_pago === 'cta_corriente' ? 'text-orange-500' : 'text-primary-dark'}`}>${mov.metodo_pago === 'cta_corriente' ? mov.monto_total : mov.monto_cobrado}</span>
+                    <span className={`font-black text-2xl block ${mov.metodo_pago === 'cta_corriente' ? 'text-orange-500' : 'text-primary-dark'}`}>{pesos(mov.metodo_pago === 'cta_corriente' ? mov.monto_total : mov.monto_cobrado)}</span>
                     <span className="text-[10px] font-bold uppercase text-secondary bg-sand-100 px-2 py-0.5 rounded-md">{mov.metodo_pago === 'cta_corriente' ? 'Fiado' : mov.metodo_pago}</span>
                   </div>
                 </div>

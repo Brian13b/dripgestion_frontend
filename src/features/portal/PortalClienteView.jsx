@@ -7,6 +7,7 @@ import { LogOut, Package, DollarSign, MessageCircle, AlertCircle, FileText, Drop
 import { AuthContext } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
 import { portalService } from '../../api/portalService';
+import { textoEnvases } from '../../lib/envases';
 
 export const PortalClienteView = () => {
   const { logout } = useContext(AuthContext);
@@ -139,7 +140,7 @@ export const PortalClienteView = () => {
                     key={env.tipo_envase_id}
                     className="bg-primary/10 text-primary-dark text-xs font-bold px-2.5 py-1 rounded-lg"
                   >
-                    {env.cantidad} {env.nombre}
+                    {textoEnvases(env.cantidad, env.nombre)}
                   </span>
                 ))}
               </div>

@@ -93,18 +93,18 @@ export const EquipoView = () => {
         {loading ? (
           <LoadingState label="Cargando equipo..." />
         ) : equipo.map(miembro => (
-          <div key={miembro.id} className="bg-white p-5 rounded-3xl border border-primary-light/20 flex items-center justify-between shadow-sm">
-            <div className={`flex items-center gap-4 ${miembro.is_active ? '' : 'opacity-50'}`}>
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${miembro.role === 'admin' ? 'bg-amber-100 text-amber-600' : 'bg-primary-light/20 text-primary'}`}>
+          <div key={miembro.id} className="bg-white p-5 rounded-3xl border border-primary-light/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div className={`flex items-center gap-4 min-w-0 ${miembro.is_active ? '' : 'opacity-50'}`}>
+              <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${miembro.role === 'admin' ? 'bg-amber-100 text-amber-600' : 'bg-primary-light/20 text-primary'}`}>
                 {miembro.role === 'admin' ? <Shield size={24}/> : <Truck size={24}/>}
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-bold text-primary-dark text-lg leading-tight">{miembro.full_name}</p>
                 <p className="text-sm text-secondary font-medium">{miembro.username} • <span className="capitalize">{miembro.role}</span>{!miembro.is_active && <span className="font-bold text-danger"> • Desactivado</span>}</p>
               </div>
             </div>
             
-            <div className="flex gap-2">
+            <div className="flex gap-2 shrink-0 self-end sm:self-auto">
               <Button 
                 onClick={() => handleLogoutRemoto(miembro.id, miembro.full_name || miembro.username)} 
                 title="Cerrar todas sus sesiones"

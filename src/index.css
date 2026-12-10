@@ -141,7 +141,9 @@ body {
 
 @utility anim-overlay { animation: overlay-in 160ms ease-out both; }
 @utility anim-modal   { animation: modal-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-@utility anim-page    { animation: page-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+/* `backwards` y no `both`: si la animación de transform quedara aplicada, la página sería el
+   bloque contenedor de los `fixed` de adentro y los modales se centrarían respecto de ella. */
+@utility anim-page    { animation: page-in 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @utility anim-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {

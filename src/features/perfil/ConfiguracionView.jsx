@@ -222,7 +222,7 @@ export const ConfiguracionView = () => {
                     type="password" 
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Mínimo 6 caracteres" 
+                    placeholder="Mínimo 8 caracteres" 
                     className="field field-lg font-black tracking-widest" 
                   />
                 </div>

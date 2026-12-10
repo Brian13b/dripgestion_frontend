@@ -151,7 +151,7 @@ Login: la capa de entrada se abre como círculo en 600ms, el contenido aparece a
 
 ## 16. Pendiente
 
-- Revisión visual con sesión iniciada de cada pantalla.
+- Revisión visual con sesión iniciada: falta el portal del cliente. Hecha (con datos demo locales, no producción) en inicio, clientes, rutas, vista previa y reparto, calendario, historial, precios, equipo, configuración, portal empresa y métricas; en celular solo clientes, rutas, reparto, calendario, historial y equipo.
 - Ver las recomendaciones de diseño entregadas aparte (no aplicadas).
 
 ## 17. Espaciado de página — `components/primitives/PageContent.jsx`

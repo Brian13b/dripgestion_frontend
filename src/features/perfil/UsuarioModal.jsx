@@ -120,7 +120,7 @@ export const UsuarioModal = ({ isOpen, onClose, userId = null, onSuccess }) => {
               <input 
                 required={!isEditing}
                 type="password"
-                placeholder={isEditing ? "Dejar vacío para no cambiar" : "****"}
+                placeholder={isEditing ? "Dejar vacío para no cambiar" : "Mínimo 8 caracteres"}
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
                 className="field pl-12 pr-4"
