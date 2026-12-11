@@ -12,6 +12,7 @@ import { clientesService } from '../../api/clienteService';
 import { productosService } from '../../api/productoService';
 import { ClienteModal } from '../clientes/ClienteModal';
 import { useTenant } from '../../context/TenantContext';
+import { pedidosService } from '../../api/pedidoService';
 import { notify } from '../../lib/notify';
 import { textoEnvases } from '../../lib/envases';
 
@@ -62,6 +63,14 @@ export const RepartoView = () => {
   });
 
   const clienteActual = clientesRuta[indiceActual];
+
+  // Pedidos confirmados para hoy (y atrasados): llegan precargados en cada parada.
+  const [pedidos, setPedidos] = useState([]);
+  const [soloConPedido, setSoloConPedido] = useState(false);
+  const pedidosDe = (clienteId) => pedidos.filter((p) => p.cliente_id === clienteId);
+  const pedidosCliente = clienteActual ? pedidosDe(clienteActual.id) : [];
+  // Una visita excepcional se agregó a mano: no se saltea aunque no tenga pedido.
+  const seVisita = (c, solo) => !solo || c.visita_excepcional || pedidosDe(c.id).length > 0;
 
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -127,11 +136,19 @@ export const RepartoView = () => {
   useEffect(() => {
     const fetchDatos = async () => {
       try {
-        const [rutaData, prods, envases] = await Promise.all([
+        const [rutaData, prods, envases, confirmados] = await Promise.all([
           recorridoService.getById(id),
           productosService.getAll(),
           productosService.getTiposEnvase(true),
+          // Sin pedidos el reparto funciona igual: un fallo acá no lo frena.
+          tenant?.pedidos_activos
+            ? pedidosService.getAll({ estado: 'confirmado', para_hoy: true }).catch((error) => {
+                notify.error(error, 'No se pudieron cargar los pedidos');
+                return [];
+              })
+            : [],
         ]);
+        setPedidos(confirmados);
         setRecorrido(rutaData);
         setCatalogo(prods);
         setTiposEnvase(envases);
@@ -143,16 +160,24 @@ export const RepartoView = () => {
       }
     };
     fetchDatos();
-  }, [id]);
+  }, [id, tenant?.pedidos_activos]);
 
   useEffect(() => {
     if (!clienteActual && !loading) navigate('/recorridos');
-    setMovimientos({});
+    const precarga = {};
+    pedidos
+      .filter((p) => p.cliente_id === clienteActual?.id)
+      .flatMap((p) => p.items)
+      .filter((i) => i.activo)
+      .forEach((i) => {
+        precarga[i.producto_id] = { entregado: (precarga[i.producto_id]?.entregado || 0) + i.cantidad, devuelto: 0 };
+      });
+    setMovimientos(precarga);
     setDevolucionesDirectas({});
     setMontoCobrado('');
     setDescuento('');
     setMetodoPago('efectivo');
-  }, [indiceActual, clienteActual, loading, navigate]);
+  }, [indiceActual, clienteActual, loading, navigate, pedidos]);
 
   const updateCantidad = (prodId, tipo, incremento) => {
     setMovimientos((prev) => {
@@ -242,6 +267,7 @@ export const RepartoView = () => {
       monto_total: totalEntregaHoy,
       monto_cobrado: cobroFinal,
       metodo_pago: metodoPago,
+      pedido_ids: pedidosCliente.map((p) => p.id),
       observacion:
         descuentoNum > 0 ? `Descuento aplicado: -$${descuentoNum}` : '',
     };
@@ -310,6 +336,9 @@ export const RepartoView = () => {
       };
 
       setResumenViaje(nuevoResumen);
+      if (Object.values(movimientos).some((m) => m.entregado > 0)) {
+        setPedidos((previos) => previos.filter((x) => x.cliente_id !== clienteActual.id));
+      }
       notify.success(`Guardado. Nuevo saldo: $${Math.abs(nuevoSaldoProyectado)}`);
 
       avanzarOSalir(nuevoResumen);
@@ -320,9 +349,19 @@ export const RepartoView = () => {
     }
   };
 
+  const alternarSoloConPedido = () => {
+    const activar = !soloConPedido;
+    setSoloConPedido(activar);
+    if (activar && !seVisita(clienteActual, true)) {
+      const siguiente = clientesRuta.findIndex((c, i) => i > indiceActual && seVisita(c, true));
+      if (siguiente !== -1) setIndiceActual(siguiente);
+    }
+  };
+
   const avanzarOSalir = (resumenActualizado = resumenViaje) => {
-    if (indiceActual < clientesRuta.length - 1) {
-      setIndiceActual(indiceActual + 1);
+    const siguiente = clientesRuta.findIndex((c, i) => i > indiceActual && seVisita(c, soloConPedido));
+    if (siguiente !== -1) {
+      setIndiceActual(siguiente);
       window.scrollTo(0, 0);
     } else {
       localStorage.removeItem(STORAGE_KEY);
@@ -404,6 +443,20 @@ export const RepartoView = () => {
             </div>
           </div>
         </div>
+
+        {clientesRuta.some((c) => pedidosDe(c.id).length > 0) && (
+          <Button variant={soloConPedido ? 'primary' : 'secondary'} size="md" fullWidth onClick={alternarSoloConPedido} aria-pressed={soloConPedido}>
+            {soloConPedido ? 'Mostrando solo paradas con pedido' : 'Ir solo a las paradas con pedido'}
+          </Button>
+        )}
+
+        {pedidosCliente.map((p) => (
+          <div key={p.id} className="rounded-3xl border-2 border-primary/30 bg-primary/5 px-5 py-4">
+            <p className="font-bold text-primary-dark">{p.atrasado ? 'Pedido atrasado' : 'Pedido'}</p>
+            <p className="text-sm text-primary-dark">{p.items.map((i) => `${i.cantidad} ${i.nombre}${i.activo ? '' : ' (dado de baja)'}`).join(' · ')}</p>
+            {p.nota && <p className="text-sm italic text-secondary">"{p.nota}"</p>}
+          </div>
+        ))}
 
         {/* CATÁLOGO DINÁMICO */}
         <div className="bg-white rounded-3xl shadow-sm border border-primary-light/30 p-5 md:p-6">

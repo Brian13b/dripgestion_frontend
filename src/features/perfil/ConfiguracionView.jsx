@@ -10,7 +10,7 @@ import { tenantService } from '../../api/tenantService';
 import { authService } from '../../api/authService'
 
 export const ConfiguracionView = () => {
-  const { tenant, actualizarLogoEnContexto } = useTenant();
+  const { tenant, actualizarLogoEnContexto, actualizarTenant } = useTenant();
   const [activeTab, setActiveTab] = useState('general');
   const [isSaving, setIsSaving] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -20,6 +20,7 @@ export const ConfiguracionView = () => {
 
   const [formData, setFormData] = useState({
     nombre: tenant?.nombre || '',
+    pedidos_activos: Boolean(tenant?.pedidos_activos),
     whatsapp: tenant?.whatsapp || '',
     font_sans: tenant?.font_sans || "'Inter', sans-serif",
     color_primario: tenant?.color_primario || '#E86A1F',
@@ -62,6 +63,7 @@ export const ConfiguracionView = () => {
     setIsSaving(true);
     try {
       await tenantService.updateConfig(formData);
+      actualizarTenant({ pedidos_activos: formData.pedidos_activos });
       notify.success('Configuración guardada exitosamente');
       
     } catch (error) {
@@ -126,6 +128,13 @@ export const ConfiguracionView = () => {
                   <input type="text" value={formData.whatsapp} onChange={(e) => setFormData({...formData, whatsapp: e.target.value})} placeholder="Ej: 5491123456789" className="field field-lg" />
                   <p className="text-xs text-secondary mt-2 italic">* El número a donde los clientes enviarán sus pedidos.</p>
                 </div>
+                <label className="flex items-start gap-3 rounded-2xl border border-sand-200 p-4 cursor-pointer">
+                  <input type="checkbox" className="mt-1 h-5 w-5 accent-primary shrink-0" checked={formData.pedidos_activos} onChange={(e) => setFormData({...formData, pedidos_activos: e.target.checked})} />
+                  <span>
+                    <span className="block font-bold text-primary-dark">Trabajo con pedidos</span>
+                    <span className="block text-sm text-secondary">Agrega la pestaña Pedidos en Rutas: cargarlos, confirmarlos y entregarlos en el reparto.</span>
+                  </span>
+                </label>
               </div>
             </div>
           )}

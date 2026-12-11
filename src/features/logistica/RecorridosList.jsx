@@ -13,6 +13,9 @@ import { clientesService } from '../../api/clienteService';
 import { recorridoService } from '../../api/recorridoService';
 import { notify } from '../../lib/notify';
 import { RecorridoModal } from './RecorridoModal';
+import { SegmentedControl } from '../../components/primitives/SegmentedControl';
+import { useTenant } from '../../context/TenantContext';
+import { PedidosTab } from '../pedidos/PedidosTab';
 import { ConfiguracionRutaModal } from './ConfiguracionRutaModal';
 
 const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -22,6 +25,10 @@ export const RecorridosList = () => {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const esAdmin = user?.role?.toLowerCase() === 'admin';
+  const { tenant } = useTenant();
+  const [tab, setTab] = useState('rutas');
+  const [creandoPedido, setCreandoPedido] = useState(false);
+  const verPedidos = Boolean(tenant?.pedidos_activos) && tab === 'pedidos';
   const [repartidores, setRepartidores] = useState([]);
   const [recorridos, setRecorridos] = useState([]);
   const [clientes, setClientes] = useState([]); 
@@ -105,16 +112,27 @@ export const RecorridosList = () => {
         title="Rutas de Reparto"
         subtitle="Organizá las entregas"
         actions={
+          verPedidos ? (
+            esAdmin && <HeaderAction icon={Plus} label="Nuevo Pedido" onClick={() => setCreandoPedido(true)} />
+          ) : (
           <HeaderAction
             icon={Plus}
             label="Nueva Ruta"
             onClick={() => setRutaParaConfigurar({ id: null, nombre: '', dia_semana: 0, clientes_orden: [], repartidor_id: null })}
           />
+          )
         }
       />
 
       {/* LISTA DE RECORRIDOS */}
       <PageContent>
+        {tenant?.pedidos_activos && (
+          <SegmentedControl className="mb-5" value={tab} onChange={setTab} options={[{ value: 'rutas', label: 'Rutas' }, { value: 'pedidos', label: 'Pedidos' }]} />
+        )}
+        {verPedidos ? (
+          <PedidosTab esAdmin={esAdmin} recorridos={recorridos} creando={creandoPedido} onCerrarAlta={() => setCreandoPedido(false)} />
+        ) : (
+        <>
         <div className="mb-5">
           <Button variant="secondary" size="md" onClick={() => navigate('/calendario')}>
             <CalendarDays size={18} /> Ver calendario de salidas
@@ -176,6 +194,8 @@ export const RecorridosList = () => {
               );
             })}
           </div>
+        )}
+        </>
         )}
       </PageContent>
 
