@@ -166,5 +166,5 @@ Login: la capa de entrada se abre como círculo en 600ms, el contenido aparece a
 - Gutter horizontal único `px-5 md:px-12 lg:px-16`, el mismo del `PageHeader`: el contenido queda alineado con el título.
 - Aire entre el header y el primer bloque: `pt-6 md:pt-8`. Nada de `mt-2`, `mt-4` ni `p-*` sueltos en cada vista.
 - El espacio inferior lo da la raíz de la página (`pb-24` por la BottomNav en mobile).
-- Si una página usa un ancho distinto de `max-w-7xl` (Equipo, Perfil, Reparto…), se pasa **el mismo** `maxWidth` al `PageHeader` y al `PageContent`.
+- Si una página usa un ancho distinto de `max-w-7xl` (Reparto, ficha de cliente…), se pasa **el mismo** `maxWidth` al `PageHeader` y al `PageContent`.
 
