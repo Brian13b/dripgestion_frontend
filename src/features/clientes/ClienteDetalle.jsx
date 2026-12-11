@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, DollarSign, Pencil, Phone, MessageCircle, Navigation, Trash2, User } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -17,6 +17,9 @@ import { urlWhatsapp } from '../../lib/whatsapp';
 import { DIAS_LARGOS, formatear, haceCuanto } from '../../lib/fechas';
 import { ClienteModal } from './ClienteModal';
 import { CobroModal } from './CobroModal';
+import { EquiposCliente } from '../equipos/EquiposCliente';
+import { equiposService } from '../../api/equipoService';
+import { AuthContext } from '../../context/AuthContext';
 
 const POR_TANDA = 20;
 const METODOS = { efectivo: 'efectivo', transferencia: 'transferencia', cta_corriente: 'a cuenta' };
@@ -47,6 +50,23 @@ const Enlace = ({ href, icon: Icon, children }) => (
   >
     <Icon size={18} /> {children}
   </a>
+);
+
+const Cuota = ({ mov, onAnular }) => (
+  <li className="px-4 md:px-5 py-3 flex items-start justify-between gap-3">
+    <div className="min-w-0">
+      <p className="text-xs font-bold uppercase tracking-wide text-secondary">{diaMes(mov.fecha)}</p>
+      <p className={clsx('font-bold leading-snug', mov.anulado ? 'line-through text-secondary' : 'text-primary-dark')}>{mov.resumen_productos}</p>
+    </div>
+    <div className="shrink-0 text-right">
+      <p className={clsx('font-black tabular-nums', mov.anulado ? 'line-through text-secondary' : 'text-primary-dark')}>{pesos(mov.monto_total)}</p>
+      {mov.anulado ? (
+        <p className="text-xs font-bold text-secondary">Anulada</p>
+      ) : onAnular ? (
+        <button type="button" onClick={() => onAnular(mov)} className="text-xs font-bold text-danger cursor-pointer hover:underline">Anular</button>
+      ) : null}
+    </div>
+  </li>
 );
 
 const Movimiento = ({ mov }) => {
@@ -80,6 +100,8 @@ export const ClienteDetalle = () => {
   const navigate = useNavigate();
   const desdeLista = useLocation().state?.desdeLista;
   const confirm = useConfirm();
+  const { user } = useContext(AuthContext);
+  const esAdmin = user?.role?.toLowerCase() === 'admin';
 
   const [cliente, setCliente] = useState(null);
   const [rutas, setRutas] = useState([]);
@@ -121,6 +143,17 @@ export const ClienteDetalle = () => {
       setHistorial((previo) => ({ ...datos, items: [...previo.items, ...datos.items] }));
     } catch (error) {
       notify.error(error, 'No se pudo cargar el historial');
+    }
+  };
+
+  const anularCuota = async (cuota) => {
+    if (!(await confirm({ title: 'Anular cuota', message: `${cuota.resumen_productos}: se restan ${pesos(cuota.monto_total)} del saldo.`, confirmLabel: 'Anular' }))) return;
+    try {
+      await equiposService.anular(cuota.id);
+      notify.success('Cuota anulada');
+      setVersion((v) => v + 1);
+    } catch (error) {
+      notify.error(error, 'No se pudo anular la cuota');
     }
   };
 
@@ -203,7 +236,9 @@ export const ClienteDetalle = () => {
           ) : (
             <>
               <ul className="bg-white rounded-3xl border border-sand-100 shadow-sm overflow-hidden divide-y divide-sand-100">
-                {historial.items.map((mov) => <Movimiento key={mov.id} mov={mov} />)}
+                {historial.items.map((mov) => (mov.tipo === 'alquiler'
+                  ? <Cuota key={`cuota-${mov.id}`} mov={mov} onAnular={esAdmin ? anularCuota : null} />
+                  : <Movimiento key={mov.id} mov={mov} />))}
               </ul>
               {historial.items.length < historial.total && (
                 <Button variant="secondary" size="md" onClick={verMas} className="w-full">
@@ -213,6 +248,8 @@ export const ClienteDetalle = () => {
             </>
           )}
         </section>
+
+        <EquiposCliente cliente={cliente} esAdmin={esAdmin} />
 
         <section className="bg-white rounded-3xl border border-sand-100 shadow-sm p-5">
           <h2 className="text-lg font-bold text-primary-dark mb-3">Datos</h2>

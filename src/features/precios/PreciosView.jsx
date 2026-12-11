@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { Tag, Save, Package, Plus, X, Eye, EyeOff, Recycle, Box, Layers } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { productosService } from '../../api/productoService';
+import { AlquileresTab } from '../equipos/AlquileresTab';
 
 const UNIDADES_MEDIDA = [
   { value: 'unidad', label: 'Unidad' },
@@ -19,6 +20,7 @@ const UNIDADES_MEDIDA = [
 
 export const PreciosView = () => {
   const [tabActiva, setTabActiva] = useState('productos');
+  const [creandoEquipo, setCreandoEquipo] = useState(false);
 
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -195,7 +197,9 @@ export const PreciosView = () => {
         title="Catálogo y Envases"
         subtitle="Precios y retornables"
         actions={
-          tabActiva === 'productos' ? (
+          tabActiva === 'alquileres' ? (
+            <HeaderAction icon={Plus} label="Nuevo Equipo" onClick={() => setCreandoEquipo(true)} />
+          ) : tabActiva === 'productos' ? (
             <HeaderAction
               icon={mostrandoFormProducto ? X : Plus}
               label={mostrandoFormProducto ? 'Cerrar' : 'Nuevo Producto'}
@@ -219,16 +223,20 @@ export const PreciosView = () => {
           <>
             {/* TABS FUERA DEL HEADER Y SIEMPRE VISIBLES */}
             <SegmentedControl
-              className="mb-6"
+              size="sm"
+              className="mb-6 max-w-full overflow-x-auto"
               value={tabActiva}
               onChange={setTabActiva}
               options={[
-                { value: 'productos', label: `Productos (${productos.length})`, icon: Package },
-                { value: 'envases', label: `Envases Retornables (${tiposEnvase.length})`, icon: Recycle },
+                { value: 'productos', label: 'Productos' },
+                { value: 'envases', label: 'Envases' },
+                { value: 'alquileres', label: 'Alquileres' },
               ]}
             />
 
-            {tabActiva === 'productos' ? (
+            {tabActiva === 'alquileres' ? (
+              <AlquileresTab creando={creandoEquipo} onCerrarAlta={() => setCreandoEquipo(false)} />
+            ) : tabActiva === 'productos' ? (
               <>
                 {/* FORMULARIO NUEVO PRODUCTO */}
                 {mostrandoFormProducto && (
