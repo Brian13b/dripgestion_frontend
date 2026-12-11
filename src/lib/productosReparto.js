@@ -1,4 +1,4 @@
-const normalizar = (texto) =>
+export const normalizar = (texto) =>
   String(texto ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 
 /**

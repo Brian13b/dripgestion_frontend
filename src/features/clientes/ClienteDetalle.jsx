@@ -108,7 +108,7 @@ export const ClienteDetalle = () => {
   const [pidiendo, setPidiendo] = useState(false);
 
   const [cliente, setCliente] = useState(null);
-  const [rutas, setRutas] = useState([]);
+  const [todasRutas, setTodasRutas] = useState([]);
   const [historial, setHistorial] = useState(null);
   const [filtro, setFiltro] = useState('todo');
   const [cargando, setCargando] = useState(true);
@@ -127,7 +127,7 @@ export const ClienteDetalle = () => {
       .then(([datos, recorridos]) => {
         if (!vigente) return;
         setCliente(datos);
-        setRutas(recorridos.filter((r) => (r.clientes_orden || []).includes(datos.id)));
+        setTodasRutas(recorridos);
       })
       .catch((error) => vigente && notify.error(error, 'No se pudo cargar el cliente'))
       .finally(() => vigente && setCargando(false));
@@ -162,6 +162,18 @@ export const ClienteDetalle = () => {
     }
   };
 
+  const agregarARuta = async (rutaId) => {
+    const ruta = todasRutas.find((r) => r.id === Number(rutaId));
+    if (!ruta) return;
+    try {
+      await recorridoService.update(ruta.id, { clientes_orden: [...(ruta.clientes_orden || []), cliente.id] });
+      notify.success(`Agregado a ${ruta.nombre}`);
+      setVersion((v) => v + 1);
+    } catch (error) {
+      notify.error(error, 'No se pudo agregar a la ruta');
+    }
+  };
+
   const eliminar = async () => {
     if (!(await confirm({ title: 'Eliminar cliente', message: `Vas a eliminar a "${cliente.nombre_negocio}". No se puede deshacer.`, confirmLabel: 'Eliminar' }))) return;
     try {
@@ -183,6 +195,7 @@ export const ClienteDetalle = () => {
   }
 
   const resumen = historial?.resumen;
+  const rutas = todasRutas.filter((r) => (r.clientes_orden || []).includes(cliente.id));
   const saldo = cliente.saldo_dinero;
   const envases = cliente.envases_detalle || [];
   const whatsapp = whatsappCliente(cliente.telefono);
@@ -275,9 +288,15 @@ export const ClienteDetalle = () => {
               </div>
             ))}
           </dl>
+          {esAdmin && rutas.length === 0 && todasRutas.length > 0 && (
+            <select className="field cursor-pointer mt-4" value="" onChange={(e) => agregarARuta(e.target.value)} aria-label="Agregar a una ruta">
+              <option value="">Agregar a una ruta…</option>
+              {todasRutas.map((r) => <option key={r.id} value={r.id}>{r.nombre} · {DIAS_LARGOS[r.dia_semana] ?? 'sin día'}</option>)}
+            </select>
+          )}
         </section>
 
-        <Button variant="dangerSoft" size="md" onClick={eliminar}><Trash2 size={18} /> Eliminar cliente</Button>
+        {esAdmin && <Button variant="dangerSoft" size="md" onClick={eliminar}><Trash2 size={18} /> Eliminar cliente</Button>}
       </PageContent>
 
       {pidiendo && <PedidoModal cliente={cliente} onClose={cerrarPedido} />}

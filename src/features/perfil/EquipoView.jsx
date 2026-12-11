@@ -4,7 +4,7 @@ import { LoadingState, EmptyState } from '../../components/primitives/StateBlock
 import { useConfirm } from '../../components/primitives/ConfirmContext';
 import { Button } from '../../components/primitives/Button';
 import React, { useState, useEffect, useContext } from 'react';
-import { ArrowLeft, Plus, Trash2, Shield, Truck, Pencil, LogOut, UserX, UserCheck } from 'lucide-react';
+import { ArrowLeft, Plus, Shield, Truck, Pencil, UserX, UserCheck } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { userService } from '../../api/userService';
 import { UsuarioModal } from './UsuarioModal';
@@ -47,6 +47,7 @@ export const EquipoView = () => {
     try {
       await userService.eliminarUsuario(id);
       notify.success("Usuario eliminado");
+      setIsModalOpen(false);
       fetchEquipo();
     } catch (error) {
       notify.error(error, "No se pudo eliminar el usuario");
@@ -105,15 +106,10 @@ export const EquipoView = () => {
             </div>
             
             <div className="flex gap-2 shrink-0 self-end sm:self-auto">
-              <Button 
-                onClick={() => handleLogoutRemoto(miembro.id, miembro.full_name || miembro.username)} 
-                title="Cerrar todas sus sesiones"
-                variant="ghost" size="sm" iconOnly
-              >
-                <LogOut size={20} />
-              </Button>
-              <Button 
-                onClick={() => handleEditar(miembro.id)} 
+              <Button
+                onClick={() => handleEditar(miembro.id)}
+                title="Editar usuario"
+                aria-label="Editar usuario"
                 variant="soft" size="sm" iconOnly
               >
                 <Pencil size={20} />
@@ -128,12 +124,6 @@ export const EquipoView = () => {
                   {miembro.is_active ? <UserX size={20} /> : <UserCheck size={20} />}
                 </Button>
               )}
-              <button 
-                onClick={() => handleEliminar(miembro.id)} 
-                className="p-3 text-danger hover:bg-danger/10 rounded-2xl transition-colors"
-              >
-                <Trash2 size={20} />
-              </button>
             </div>
           </div>
         ))}
@@ -144,6 +134,9 @@ export const EquipoView = () => {
         onClose={() => setIsModalOpen(false)} 
         userId={usuarioEditandoId} 
         onSuccess={fetchEquipo} 
+        esPropio={usuarioEditandoId === user?.id}
+        onCerrarSesiones={handleLogoutRemoto}
+        onEliminar={handleEliminar}
       />
     </div>
   );

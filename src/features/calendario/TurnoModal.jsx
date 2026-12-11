@@ -99,7 +99,7 @@ export const TurnoModal = ({ modo, turno = null, fechaInicial, recorridos, repar
         if (res.omitidos.length > 0) setResultado(res);
         else onClose();
       } else if (editando) {
-        await turnoService.actualizar(turno.id, comunes);
+        await turnoService.actualizar(turno.id, { ...comunes, recorrido_id: Number(recorridoId), fecha });
         notify.success('Turno actualizado');
         onSaved();
         onClose();
@@ -173,7 +173,7 @@ export const TurnoModal = ({ modo, turno = null, fechaInicial, recorridos, repar
       <div className="p-5 md:p-6 overflow-y-auto flex-1 space-y-5">
         <div>
           <Etiqueta>Ruta</Etiqueta>
-          <select className="field cursor-pointer" value={recorridoId} disabled={editando} onChange={(e) => elegirRecorrido(e.target.value)}>
+          <select className="field cursor-pointer" value={recorridoId} onChange={(e) => elegirRecorrido(e.target.value)}>
             {recorridos.map((r) => (
               <option key={r.id} value={r.id}>{r.nombre} · {DIAS_LARGOS[r.dia_semana] ?? ''}</option>
             ))}
@@ -224,7 +224,7 @@ export const TurnoModal = ({ modo, turno = null, fechaInicial, recorridos, repar
         ) : (
           <div>
             <Etiqueta>Fecha</Etiqueta>
-            <input type="date" className="field" value={fecha} disabled={editando} onChange={(e) => setFecha(e.target.value)} />
+            <input type="date" className="field" value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </div>
         )}
 

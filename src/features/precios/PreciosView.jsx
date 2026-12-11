@@ -4,10 +4,12 @@ import { LoadingState, EmptyState } from '../../components/primitives/StateBlock
 import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { Button } from '../../components/primitives/Button';
 import { useState, useEffect } from 'react';
-import { Tag, Save, Package, Plus, X, Eye, EyeOff, Recycle, Box, Layers } from 'lucide-react';
+import { Tag, Save, Package, Plus, X, Eye, EyeOff, Recycle, Box, Layers, Pencil, Search } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { productosService } from '../../api/productoService';
 import { AlquileresTab } from '../equipos/AlquileresTab';
+import { pesos } from '../../lib/dinero';
+import { normalizar } from '../../lib/productosReparto';
 
 const UNIDADES_MEDIDA = [
   { value: 'unidad', label: 'Unidad' },
@@ -18,6 +20,15 @@ const UNIDADES_MEDIDA = [
   { value: 'litro', label: 'Litro (L)' },
 ];
 
+const PRODUCTO_VACIO = {
+  nombre: '',
+  codigo: '',
+  precio_actual: '',
+  unidad_medida: 'unidad',
+  es_retornable: false,
+  tipo_envase_id: '',
+};
+
 export const PreciosView = () => {
   const [tabActiva, setTabActiva] = useState('productos');
   const [creandoEquipo, setCreandoEquipo] = useState(false);
@@ -27,14 +38,9 @@ export const PreciosView = () => {
   const [editandoId, setEditandoId] = useState(null);
   const [nuevoPrecio, setNuevoPrecio] = useState('');
   const [mostrandoFormProducto, setMostrandoFormProducto] = useState(false);
-  const [nuevoProducto, setNuevoProducto] = useState({
-    nombre: '',
-    codigo: '',
-    precio_actual: '',
-    unidad_medida: 'unidad',
-    es_retornable: false,
-    tipo_envase_id: '',
-  });
+  const [nuevoProducto, setNuevoProducto] = useState(PRODUCTO_VACIO);
+  const [productoEnEdicion, setProductoEnEdicion] = useState(null); // null = el formulario da de alta
+  const [busqueda, setBusqueda] = useState('');
 
   const [tiposEnvase, setTiposEnvase] = useState([]);
   const [mostrandoFormEnvase, setMostrandoFormEnvase] = useState(false);
@@ -88,41 +94,58 @@ export const PreciosView = () => {
     }
   };
 
-  const handleCrearProducto = async (e) => {
+  const cerrarFormProducto = () => {
+    setMostrandoFormProducto(false);
+    setProductoEnEdicion(null);
+    setNuevoProducto(PRODUCTO_VACIO);
+  };
+
+  const editarProducto = (producto) => {
+    setProductoEnEdicion(producto);
+    setNuevoProducto({
+      nombre: producto.nombre,
+      codigo: producto.codigo,
+      precio_actual: String(producto.precio_actual),
+      unidad_medida: producto.unidad_medida || 'unidad',
+      es_retornable: producto.es_retornable,
+      tipo_envase_id: producto.tipo_envase_id ? String(producto.tipo_envase_id) : '',
+    });
+    setMostrandoFormProducto(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGuardarProducto = async (e) => {
     e.preventDefault();
     if (nuevoProducto.es_retornable && !nuevoProducto.tipo_envase_id) {
       notify.error('Seleccioná el tipo de envase retornable');
       return;
     }
 
+    const datos = {
+      nombre: nuevoProducto.nombre.trim(),
+      precio_actual: parseFloat(nuevoProducto.precio_actual),
+      unidad_medida: nuevoProducto.unidad_medida,
+      es_retornable: nuevoProducto.es_retornable,
+      tipo_envase_id: nuevoProducto.es_retornable
+        ? parseInt(nuevoProducto.tipo_envase_id, 10)
+        : null,
+    };
     try {
-      await productosService.create({
-        nombre: nuevoProducto.nombre.trim(),
-        codigo: (nuevoProducto.codigo || nuevoProducto.nombre)
-          .trim()
-          .toUpperCase()
-          .replace(/\s+/g, '_'),
-        precio_actual: parseFloat(nuevoProducto.precio_actual),
-        unidad_medida: nuevoProducto.unidad_medida,
-        es_retornable: nuevoProducto.es_retornable,
-        tipo_envase_id: nuevoProducto.es_retornable
-          ? parseInt(nuevoProducto.tipo_envase_id, 10)
-          : null,
-        activo: true,
-      });
-      notify.success('Producto agregado al catálogo');
-      setMostrandoFormProducto(false);
-      setNuevoProducto({
-        nombre: '',
-        codigo: '',
-        precio_actual: '',
-        unidad_medida: 'unidad',
-        es_retornable: false,
-        tipo_envase_id: '',
-      });
+      if (productoEnEdicion) {
+        await productosService.update(productoEnEdicion.id, datos);
+        notify.success('Producto actualizado');
+      } else {
+        await productosService.create({
+          ...datos,
+          codigo: (nuevoProducto.codigo || nuevoProducto.nombre).trim().toUpperCase().replace(/\s+/g, '_'),
+          activo: true,
+        });
+        notify.success('Producto agregado al catálogo');
+      }
+      cerrarFormProducto();
       cargarTodo();
     } catch (error) {
-      notify.error(error, 'Error al crear producto');
+      notify.error(error, 'No se pudo guardar el producto');
     }
   };
 
@@ -188,13 +211,16 @@ export const PreciosView = () => {
     }
   };
 
-  const envasesActivos = tiposEnvase.filter((e) => e.activo);
+  // Al editar, el envase que ya tiene el producto se ofrece aunque esté inactivo.
+  const envasesElegibles = tiposEnvase.filter((e) => e.activo || String(e.id) === nuevoProducto.tipo_envase_id);
+  const texto = normalizar(busqueda);
+  const productosVisibles = productos.filter((p) => !texto || normalizar(`${p.nombre} ${p.codigo}`).includes(texto));
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans">
       {/* HEADER */}
       <PageHeader
-        title="Catálogo y Envases"
+        title="Productos y Envases"
         subtitle="Precios y retornables"
         actions={
           tabActiva === 'alquileres' ? (
@@ -203,7 +229,7 @@ export const PreciosView = () => {
             <HeaderAction
               icon={mostrandoFormProducto ? X : Plus}
               label={mostrandoFormProducto ? 'Cerrar' : 'Nuevo Producto'}
-              onClick={() => setMostrandoFormProducto(!mostrandoFormProducto)}
+              onClick={() => (mostrandoFormProducto ? cerrarFormProducto() : setMostrandoFormProducto(true))}
             />
           ) : (
             <HeaderAction
@@ -241,11 +267,11 @@ export const PreciosView = () => {
                 {/* FORMULARIO NUEVO PRODUCTO */}
                 {mostrandoFormProducto && (
                   <form
-                    onSubmit={handleCrearProducto}
+                    onSubmit={handleGuardarProducto}
                     className="bg-white p-6 md:p-8 rounded-3xl shadow-md border-2 border-primary/20 mb-8 max-w-4xl mx-auto"
                   >
                     <h3 className="font-bold text-primary-dark text-xl mb-5 tracking-wide border-b border-primary-light/30 pb-3">
-                      Agregar Producto al Catálogo
+                      {productoEnEdicion ? `Editar ${productoEnEdicion.nombre}` : 'Agregar Producto al Catálogo'}
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -261,7 +287,7 @@ export const PreciosView = () => {
                             setNuevoProducto({
                               ...nuevoProducto,
                               nombre: e.target.value,
-                              codigo: e.target.value,
+                              ...(!productoEnEdicion && { codigo: e.target.value }),
                             })
                           }
                           className="field"
@@ -344,7 +370,7 @@ export const PreciosView = () => {
                           <label className="block text-xs font-bold text-primary-dark uppercase tracking-wider mb-2">
                             Tipo de Envase Asociado
                           </label>
-                          {envasesActivos.length === 0 ? (
+                          {envasesElegibles.length === 0 ? (
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-amber-700">
                               <span>
                                 No tenés tipos de envase activos cargados todavía.
@@ -374,9 +400,9 @@ export const PreciosView = () => {
                               className="field"
                             >
                               <option value="">Seleccioná un envase...</option>
-                              {envasesActivos.map((env) => (
+                              {envasesElegibles.map((env) => (
                                 <option key={env.id} value={env.id}>
-                                  {env.nombre} (Reposición: ${env.valor_reposicion})
+                                  {env.nombre} (Reposición: {pesos(env.valor_reposicion)})
                                 </option>
                               ))}
                             </select>
@@ -390,7 +416,7 @@ export const PreciosView = () => {
                         type="submit"
                         variant="primary" size="lg" className="w-full md:w-auto"
                       >
-                        Guardar Producto
+                        {productoEnEdicion ? 'Guardar cambios' : 'Guardar Producto'}
                       </Button>
                     </div>
                   </form>
@@ -408,8 +434,23 @@ export const PreciosView = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                    {productos.map((prod) => (
+                  <>
+                  <div className="relative mb-4">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary" size={18} />
+                    <input
+                      type="search"
+                      value={busqueda}
+                      onChange={(e) => setBusqueda(e.target.value)}
+                      className="field pl-11"
+                      placeholder="Buscar producto o código..."
+                      aria-label="Buscar producto"
+                    />
+                  </div>
+                  {productosVisibles.length === 0 && (
+                    <p className="text-sm text-secondary text-center py-8">No hay productos con ese nombre.</p>
+                  )}
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-4 md:gap-6">
+                    {productosVisibles.map((prod) => (
                       <div
                         key={prod.id}
                         className={`bg-white p-6 rounded-3xl shadow-sm border-2 transition-all flex flex-col justify-between ${
@@ -439,6 +480,16 @@ export const PreciosView = () => {
                                 </p>
                               </div>
                             </div>
+                            <div className="flex items-center shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => editarProducto(prod)}
+                              className="p-2 rounded-xl text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                              title="Editar producto"
+                              aria-label={`Editar ${prod.nombre}`}
+                            >
+                              <Pencil size={20} />
+                            </button>
                             <button
                               type="button"
                               onClick={() => handleToggleActivo(prod.id)}
@@ -451,6 +502,7 @@ export const PreciosView = () => {
                             >
                               {prod.activo ? <Eye size={20} /> : <EyeOff size={20} />}
                             </button>
+                            </div>
                           </div>
 
                           {/* BADGES MULTI-RUBRO */}
@@ -511,7 +563,7 @@ export const PreciosView = () => {
                           ) : (
                             <div className="flex items-center justify-between w-full">
                               <span className="font-black text-lg text-primary-dark">
-                                ${prod.precio_actual}
+                                {pesos(prod.precio_actual)}
                               </span>
                               <button
                                 type="button"
@@ -526,6 +578,7 @@ export const PreciosView = () => {
                       </div>
                     ))}
                   </div>
+                  </>
                 )}
               </>
             ) : (
@@ -603,7 +656,7 @@ export const PreciosView = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-4 md:gap-6">
                     {tiposEnvase.map((env) => (
                       <div
                         key={env.id}
@@ -680,7 +733,7 @@ export const PreciosView = () => {
                                   Valor Reposición
                                 </span>
                                 <span className="font-black text-lg text-primary-dark">
-                                  ${env.valor_reposicion}
+                                  {pesos(env.valor_reposicion)}
                                 </span>
                               </div>
                               <button
