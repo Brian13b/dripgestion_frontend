@@ -30,9 +30,9 @@ export const PerfilEmpresa = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans">
-      <PageHeader title="Portal Empresa" subtitle="Tu cuenta y accesos rápidos" maxWidth="max-w-4xl" />
+      <PageHeader title="Portal Empresa" subtitle="Tu cuenta y accesos rápidos" />
 
-      <PageContent maxWidth="max-w-4xl">
+      <PageContent>
         <div className="card p-5 flex items-center gap-4">
           <div className="w-16 h-16 bg-sand-50 rounded-2xl flex items-center justify-center border border-sand-100 overflow-hidden shrink-0">
             {tenant?.logo_url ? (
@@ -48,10 +48,10 @@ export const PerfilEmpresa = () => {
         </div>
       </PageContent>
 
-      <PageContent maxWidth="max-w-4xl" className="space-y-8">
+      <PageContent className="space-y-8">
         <div className="space-y-4">
           <h3 className="text-sm md:text-base font-bold text-secondary uppercase tracking-widest ml-4">Panel de Control</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <MenuItem icon={Clock} title="Cierre Diario" subtitle="Historial de ventas y cobros" onClick={() => navigate('/historial')} />
             <MenuItem icon={Tag} title="Lista de Precios" subtitle="Configurar catálogo y valores" onClick={() => navigate('/precios')} />
             {user?.role?.toUpperCase() === 'ADMIN' && (
@@ -66,7 +66,7 @@ export const PerfilEmpresa = () => {
 
         <div className="space-y-4 pt-4 border-t border-primary-light/20">
           <h3 className="text-sm md:text-base font-bold text-secondary uppercase tracking-widest ml-4">Sistema</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <MenuItem icon={LogOut} title="Cerrar Sesión" subtitle="Salir de la cuenta" danger onClick={handleLogout} />
           </div>
         </div>
