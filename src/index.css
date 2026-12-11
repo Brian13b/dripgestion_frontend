@@ -74,8 +74,7 @@ body {
   --h-btn-md: 2.75rem;   /* 44px — target táctil mínimo */
   --h-btn-lg: 3.5rem;    /* 56px — CTA principal en calle */
   --h-input:  2.75rem;   /* 44px */
-  --h-header: 6rem;      /* 96px mobile */
-  --h-header-lg: 8rem;   /* 128px = header del Sidebar (lg+) */
+  --h-header: 6rem;      /* 96px = PageHeader y header del Sidebar */
 }
 
 /* Superficies Liquid Glass — usar solo donde aporte jerarquía */

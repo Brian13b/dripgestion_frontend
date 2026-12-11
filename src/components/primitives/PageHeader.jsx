@@ -4,7 +4,7 @@ import { Button } from './Button';
 /**
  * Header estándar de página (ver DESIGN_SYSTEM.md → "Page header").
  * Reglas fijas:
- *  - Misma altura que el header del Sidebar (128px en lg+, 96px en mobile).
+ *  - Misma altura que el header del Sidebar (96px en todos los tamaños).
  *  - Esquinas rectas, sin botón de volver.
  *  - <h1> con el nombre de la sección + <p> muy breve de qué se hace ahí.
  *  - Como máximo UNA acción a la derecha, y solo para crear/agregar algo.
@@ -14,7 +14,7 @@ export const PageHeader = ({ title, subtitle, actions, maxWidth = 'max-w-7xl', c
     className={clsx(
       'sticky top-0 z-20 text-white',
       'bg-primary-dark border-b-4 border-primary shadow-md rounded-none',
-      'h-24 lg:h-32 px-5 md:px-12 lg:px-16 flex items-center',
+      'h-24 px-5 md:px-12 lg:px-16 flex items-center',
       className,
     )}
   >

@@ -74,7 +74,7 @@ Estados incluidos: hover, press (`scale 0.964`), foco visible, disabled, loading
 ```
 
 Reglas fijas (no hay props para saltearlas):
-- Misma altura que el header del Sidebar: 128px en lg+ (96px en mobile). Esquinas rectas.
+- Misma altura que el header del Sidebar: 96px en todos los tamaños. Esquinas rectas.
 - Sin botón de volver, sin íconos: solo `<h1>` (sección) + `<p>` (qué se hace acá, muy breve).
 - Como máximo **una** acción a la derecha y solo para crear/agregar. Otras acciones (finalizar viaje, salir) van en el contenido.
 - `HeaderAction` muestra ícono + texto en desktop y solo ícono (44×44) en mobile.
