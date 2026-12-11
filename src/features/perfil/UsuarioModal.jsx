@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Modal, ModalHeader, ModalFooter } from '../../components/primitives/Modal';
 import { Button } from '../../components/primitives/Button';
-import { User, Lock, Contact, X, Save, ShieldCheck } from 'lucide-react';
+import { User, Lock, Contact, Save, ShieldCheck, LogOut, Trash2 } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { userService } from '../../api/userService';
 
-export const UsuarioModal = ({ isOpen, onClose, userId = null, onSuccess }) => {
+export const UsuarioModal = ({ isOpen, onClose, userId = null, onSuccess, esPropio = false, onCerrarSesiones, onEliminar }) => {
   const isEditing = Boolean(userId);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -127,6 +127,19 @@ export const UsuarioModal = ({ isOpen, onClose, userId = null, onSuccess }) => {
               />
             </div>
           </div>
+
+          {isEditing && (
+            <div className="flex flex-wrap gap-2 pt-4 border-t border-sand-100">
+              <Button type="button" variant="secondary" size="sm" onClick={() => onCerrarSesiones(userId, formData.full_name || formData.username)}>
+                <LogOut size={16} /> Cerrar sus sesiones
+              </Button>
+              {!esPropio && (
+                <Button type="button" variant="dangerSoft" size="sm" onClick={() => onEliminar(userId)}>
+                  <Trash2 size={16} /> Eliminar usuario
+                </Button>
+              )}
+            </div>
+          )}
         </form>
 
         <ModalFooter>
