@@ -86,8 +86,11 @@ export const TenantProvider = ({ children }) => {
     }));
   };
 
+  // Cambios guardados en Configuración que tienen que verse sin recargar.
+  const actualizarTenant = (cambios) => setTenant((prev) => (prev ? { ...prev, ...cambios } : prev));
+
   return (
-    <TenantContext.Provider value={{ tenant, actualizarLogoEnContexto }}>
+    <TenantContext.Provider value={{ tenant, actualizarLogoEnContexto, actualizarTenant }}>
       {children}
     </TenantContext.Provider>
   );

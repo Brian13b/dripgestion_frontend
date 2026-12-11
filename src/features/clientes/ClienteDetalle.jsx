@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, DollarSign, Pencil, Phone, MessageCircle, Navigation, Trash2, User } from 'lucide-react';
+import { ArrowLeft, DollarSign, Pencil, Phone, MessageCircle, Navigation, Trash2, User, ClipboardList } from 'lucide-react';
 import { clsx } from 'clsx';
 import { PageHeader } from '../../components/primitives/PageHeader';
 import { PageContent } from '../../components/primitives/PageContent';
@@ -17,6 +17,8 @@ import { urlWhatsapp } from '../../lib/whatsapp';
 import { DIAS_LARGOS, formatear, haceCuanto } from '../../lib/fechas';
 import { ClienteModal } from './ClienteModal';
 import { CobroModal } from './CobroModal';
+import { PedidoModal } from '../pedidos/PedidoModal';
+import { useTenant } from '../../context/TenantContext';
 import { EquiposCliente } from '../equipos/EquiposCliente';
 import { equiposService } from '../../api/equipoService';
 import { AuthContext } from '../../context/AuthContext';
@@ -102,6 +104,8 @@ export const ClienteDetalle = () => {
   const confirm = useConfirm();
   const { user } = useContext(AuthContext);
   const esAdmin = user?.role?.toLowerCase() === 'admin';
+  const { tenant } = useTenant();
+  const [pidiendo, setPidiendo] = useState(false);
 
   const [cliente, setCliente] = useState(null);
   const [rutas, setRutas] = useState([]);
@@ -115,6 +119,7 @@ export const ClienteDetalle = () => {
   // Volver conserva los filtros de la lista; si se entró por un enlace directo, va a la lista.
   const volver = () => (desdeLista ? navigate(-1) : navigate('/clientes'));
   const cerrarEdicion = useCallback(() => setEditando(false), []);
+  const cerrarPedido = useCallback(() => setPidiendo(false), []);
 
   useEffect(() => {
     let vigente = true;
@@ -193,6 +198,9 @@ export const ClienteDetalle = () => {
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" size="md" onClick={() => setCobrando(true)} className="h-11"><DollarSign size={18} /> Cobrar</Button>
           <Button variant="secondary" size="md" onClick={() => setEditando(true)} className="h-11"><Pencil size={18} /> Editar</Button>
+          {esAdmin && tenant?.pedidos_activos && (
+            <Button variant="secondary" size="md" onClick={() => setPidiendo(true)} className="h-11"><ClipboardList size={18} /> Nuevo pedido</Button>
+          )}
           {cliente.telefono && <Enlace href={`tel:${cliente.telefono}`} icon={Phone}>{cliente.telefono}</Enlace>}
           {whatsapp && <Enlace href={whatsapp} icon={MessageCircle}>WhatsApp</Enlace>}
           <Enlace href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`} icon={Navigation}>Cómo llegar</Enlace>
@@ -272,6 +280,7 @@ export const ClienteDetalle = () => {
         <Button variant="dangerSoft" size="md" onClick={eliminar}><Trash2 size={18} /> Eliminar cliente</Button>
       </PageContent>
 
+      {pidiendo && <PedidoModal cliente={cliente} onClose={cerrarPedido} />}
       <ClienteModal isOpen={editando} onClose={cerrarEdicion} clienteId={cliente.id} onSuccess={setCliente} />
       <CobroModal isOpen={cobrando} onClose={() => setCobrando(false)} cliente={cliente} onSuccess={() => setVersion((v) => v + 1)} />
     </div>
