@@ -3,6 +3,7 @@ import { PageContent } from '../../components/primitives/PageContent';
 import { PageHeader } from '../../components/primitives/PageHeader';
 import { Button } from '../../components/primitives/Button';
 import { Check, Banknote, CreditCard, BookOpen, Package, Recycle } from 'lucide-react';
+import { pesos } from '../../lib/dinero';
 
 export const ResumenReparto = () => {
   const location = useLocation();
@@ -33,14 +34,14 @@ export const ResumenReparto = () => {
             <p className="text-xs font-bold uppercase tracking-widest opacity-90">
               Recaudado
             </p>
-            <p className="text-4xl md:text-5xl font-black mt-1">${totalRecaudado}</p>
+            <p className="text-4xl md:text-5xl font-black mt-1">{pesos(totalRecaudado)}</p>
           </div>
           <div className="bg-white rounded-3xl p-6 text-primary-dark shadow-sm border border-primary-light/30 flex flex-col items-center text-center">
             <BookOpen size={32} className="mb-2 text-secondary" />
             <p className="text-xs font-bold uppercase tracking-widest text-secondary">
               A Cuenta
             </p>
-            <p className="text-4xl md:text-5xl font-black mt-1">${resumen.fiado}</p>
+            <p className="text-4xl md:text-5xl font-black mt-1">{pesos(resumen.fiado)}</p>
           </div>
         </div>
 
@@ -54,7 +55,7 @@ export const ResumenReparto = () => {
                 <Banknote size={20} className="mr-3 text-primary" /> Efectivo
               </span>
               <span className="font-black text-2xl text-primary-dark">
-                ${resumen.efectivo}
+                {pesos(resumen.efectivo)}
               </span>
             </div>
             <div className="flex justify-between items-center text-base">
@@ -62,7 +63,7 @@ export const ResumenReparto = () => {
                 <CreditCard size={20} className="mr-3 text-primary" /> Transferencia
               </span>
               <span className="font-black text-2xl text-primary-dark">
-                ${resumen.transferencia}
+                {pesos(resumen.transferencia)}
               </span>
             </div>
             <div className="flex justify-between items-center text-base">
@@ -70,7 +71,7 @@ export const ResumenReparto = () => {
                 <BookOpen size={20} className="mr-3 text-primary" /> A Cuenta (Fiado)
               </span>
               <span className="font-black text-2xl text-orange-500">
-                ${resumen.fiado}
+                {pesos(resumen.fiado)}
               </span>
             </div>
           </div>

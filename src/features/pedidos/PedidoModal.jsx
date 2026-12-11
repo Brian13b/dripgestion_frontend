@@ -31,6 +31,7 @@ export const PedidoModal = ({ pedido, cliente, onClose, onGuardado }) => {
   const [cantidades, setCantidades] = useState(() =>
     Object.fromEntries((pedido?.items ?? []).filter((i) => i.activo).map((i) => [i.producto_id, i.cantidad])));
   const [nota, setNota] = useState(pedido?.nota ?? '');
+  const [busqueda, setBusqueda] = useState('');
   const [guardando, setGuardando] = useState(false);
   const clienteFijo = Boolean(pedido || cliente);
 
@@ -51,6 +52,12 @@ export const PedidoModal = ({ pedido, cliente, onClose, onGuardado }) => {
     setClienteId(id);
     if (id) setFecha(fechaSugerida(datos.recorridos, id));
   };
+
+  const buscado = busqueda.trim().toLowerCase();
+  const elegido = datos?.clientes.find((c) => c.id === clienteId);
+  const encontrados = (datos?.clientes ?? [])
+    .filter((c) => `${c.nombre_negocio} ${c.direccion ?? ''}`.toLowerCase().includes(buscado))
+    .sort((a, b) => a.nombre_negocio.localeCompare(b.nombre_negocio, 'es'));
 
   const items = (datos?.productos ?? [])
     .map((p) => ({ producto_id: p.id, cantidad: Number(cantidades[p.id] || 0), precio: p.precio_actual }))
@@ -83,15 +90,30 @@ export const PedidoModal = ({ pedido, cliente, onClose, onGuardado }) => {
           <LoadingState label="Cargando..." />
         ) : (
           <>
-            {!clienteFijo && (
-              <label className="block text-xs font-bold text-secondary uppercase">
-                Cliente
-                <select className="field mt-1" value={clienteId} onChange={(e) => elegirCliente(e.target.value)}>
-                  <option value="">Elegir...</option>
-                  {datos.clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre_negocio}</option>)}
-                </select>
-              </label>
-            )}
+            {!clienteFijo && (elegido ? (
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-sand-50 px-4 py-3">
+                <span className="min-w-0 font-bold text-primary-dark truncate">{elegido.nombre_negocio}</span>
+                <Button variant="soft" size="sm" onClick={() => elegirCliente('')}>Cambiar</Button>
+              </div>
+            ) : (
+              <div>
+                <label className="block text-xs font-bold text-secondary uppercase">
+                  Cliente
+                  <input type="search" className="field mt-1" placeholder="Buscar por nombre o dirección..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+                </label>
+                <ul className="mt-2 max-h-48 overflow-y-auto rounded-2xl border border-sand-200 divide-y divide-sand-100">
+                  {encontrados.map((c) => (
+                    <li key={c.id}>
+                      <button type="button" onClick={() => elegirCliente(c.id)} className="w-full px-4 py-2 text-left hover:bg-sand-50 cursor-pointer">
+                        <span className="block font-bold text-primary-dark truncate">{c.nombre_negocio}</span>
+                        <span className="block text-xs text-secondary truncate">{c.direccion}</span>
+                      </button>
+                    </li>
+                  ))}
+                  {encontrados.length === 0 && <li className="px-4 py-3 text-sm text-secondary">No hay clientes con ese nombre.</li>}
+                </ul>
+              </div>
+            ))}
             <label className="block text-xs font-bold text-secondary uppercase">
               Fecha de entrega
               <input type="date" className="field mt-1" value={fecha} onChange={(e) => setFecha(e.target.value)} />

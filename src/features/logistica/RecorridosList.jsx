@@ -114,7 +114,7 @@ export const RecorridosList = () => {
         actions={
           verPedidos ? (
             esAdmin && <HeaderAction icon={Plus} label="Nuevo Pedido" onClick={() => setCreandoPedido(true)} />
-          ) : (
+          ) : esAdmin && (
           <HeaderAction
             icon={Plus}
             label="Nueva Ruta"
@@ -144,7 +144,7 @@ export const RecorridosList = () => {
           <EmptyState
             icon={Package}
             title="No hay rutas configuradas"
-            description='Creá la primera con el botón "Nueva Ruta".'
+            description={esAdmin ? 'Creá la primera con el botón "Nueva Ruta".' : 'Todavía no tenés rutas asignadas.'}
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
@@ -152,12 +152,14 @@ export const RecorridosList = () => {
               const clientesEnRuta = recorrido.clientes_orden || [];
               return (
                 <div key={recorrido.id} className="bg-white p-6 rounded-3xl shadow-sm border border-primary-light/20 relative flex flex-col hover:shadow-md transition-shadow">
-                  <div className="absolute top-6 right-5 flex space-x-2 text-gray-400">
-                    <Button onClick={() => setRutaParaConfigurar(recorrido)} variant="soft" size="sm" iconOnly><Pencil size={18} /></Button>
-                    <Button onClick={() => handleDelete(recorrido.id, recorrido.nombre)} variant="dangerSoft" size="sm" iconOnly><Trash2 size={18} /></Button>
-                  </div>
+                  {esAdmin && (
+                    <div className="absolute top-6 right-5 flex space-x-2 text-gray-400">
+                      <Button onClick={() => setRutaParaConfigurar(recorrido)} variant="soft" size="sm" iconOnly aria-label="Editar ruta"><Pencil size={18} /></Button>
+                      <Button onClick={() => handleDelete(recorrido.id, recorrido.nombre)} variant="dangerSoft" size="sm" iconOnly aria-label="Eliminar ruta"><Trash2 size={18} /></Button>
+                    </div>
+                  )}
 
-                  <h3 className="font-bold text-primary-dark text-2xl mb-3 pr-24 tracking-wide leading-tight">{recorrido.nombre}</h3>
+                  <h3 className={`font-bold text-primary-dark text-2xl mb-3 tracking-wide leading-tight ${esAdmin ? 'pr-24' : ''}`}>{recorrido.nombre}</h3>
                   
                   <div className="flex items-center space-x-3 mb-6">
                     <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-xl text-sm font-bold tracking-wider">

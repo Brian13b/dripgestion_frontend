@@ -171,12 +171,12 @@ export const HistorialView = () => {
         <h2 className="text-xl font-bold text-primary-dark tracking-wide flex items-center mb-2 pt-2"><FileText size={24} className="mr-2 text-primary"/> Operaciones Detalladas</h2>
         
         {loading ? <p className="text-center text-secondary mt-10 text-xl tracking-wider animate-pulse">Buscando operaciones...</p> : movimientos.length === 0 ? <div className="bg-white p-10 md:p-16 rounded-3xl border border-dashed border-primary-light/40 text-center"><Clock size={40} className="mx-auto text-primary-light mb-3" /><p className="text-secondary text-xl tracking-wide">No se registraron movimientos.</p></div> : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 md:gap-6">
             {movimientos.map(mov => (
               <div key={mov.id} className="bg-white p-5 rounded-3xl shadow-sm border border-primary-light/20 relative overflow-hidden hover:shadow-md transition-all">
                 <div className={`absolute left-0 top-0 bottom-0 w-2 ${mov.metodo_pago === 'efectivo' ? 'bg-success' : mov.metodo_pago === 'transferencia' ? 'bg-primary' : 'bg-orange-400'}`}></div>
-                <div className="flex justify-between items-start mb-3 pl-3">
-                  <div>
+                <div className="flex justify-between items-start gap-3 mb-3 pl-3">
+                  <div className="min-w-0">
                     <span className="font-bold text-primary-dark text-xl tracking-wide block leading-tight pr-2">{mov.cliente}</span>
                     <span className="text-sm text-secondary font-medium block mt-1">{mov.hora}</span>
                     {mov.visita_excepcional && (
@@ -185,7 +185,7 @@ export const HistorialView = () => {
                       </span>
                     )}
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <span className={`font-black text-2xl block ${mov.metodo_pago === 'cta_corriente' ? 'text-orange-500' : 'text-primary-dark'}`}>{pesos(mov.metodo_pago === 'cta_corriente' ? mov.monto_total : mov.monto_cobrado)}</span>
                     <span className="text-[10px] font-bold uppercase text-secondary bg-sand-100 px-2 py-0.5 rounded-md">{mov.metodo_pago === 'cta_corriente' ? 'Fiado' : mov.metodo_pago}</span>
                   </div>

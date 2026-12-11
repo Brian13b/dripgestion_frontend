@@ -70,7 +70,7 @@ export const CuotasModal = ({ onClose }) => {
       {previa?.items.length > 0 && (
         <ModalFooter>
           <Button size="lg" fullWidth disabled={generando || elegidos.length === 0} onClick={generar}>
-            {generando ? 'Generando...' : `Cobrar ${elegidos.length} · ${pesos(total)}`}
+            {generando ? 'Generando...' : `Sumar ${pesos(total)} al saldo`}
           </Button>
         </ModalFooter>
       )}

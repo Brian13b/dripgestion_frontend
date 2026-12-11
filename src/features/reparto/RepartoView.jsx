@@ -15,12 +15,16 @@ import { useTenant } from '../../context/TenantContext';
 import { pedidosService } from '../../api/pedidoService';
 import { notify } from '../../lib/notify';
 import { textoEnvases } from '../../lib/envases';
+import { pesos } from '../../lib/dinero';
+import { productosDeLaParada } from '../../lib/productosReparto';
+import { useConfirm } from '../../components/primitives/ConfirmContext';
 
 export const RepartoView = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { tenant } = useTenant();
+  const confirm = useConfirm();
 
   const STORAGE_KEY = `t_${tenant?.id || 'default'}_viaje_activo`;
   const TIEMPO_EXPIRACION = 20 * 60 * 60 * 1000;
@@ -84,6 +88,9 @@ export const RepartoView = () => {
   const [descuento, setDescuento] = useState('');
   const [montoCobrado, setMontoCobrado] = useState('');
   const [metodoPago, setMetodoPago] = useState('efectivo');
+
+  const [busquedaProducto, setBusquedaProducto] = useState('');
+  const [verTodos, setVerTodos] = useState(false);
 
   // Clave de idempotencia del guardado en curso: un reintento sin cambios no duplica la entrega.
   const claveEnvioRef = useRef(null);
@@ -177,6 +184,8 @@ export const RepartoView = () => {
     setMontoCobrado('');
     setDescuento('');
     setMetodoPago('efectivo');
+    setBusquedaProducto('');
+    setVerTodos(false);
   }, [indiceActual, clienteActual, loading, navigate, pedidos]);
 
   const updateCantidad = (prodId, tipo, incremento) => {
@@ -251,9 +260,22 @@ export const RepartoView = () => {
 
   // GUARDAR ENTREGA Y ACUMULAR PARA EL RESUMEN
   const handleConfirmar = async () => {
+    let metodo = metodoPago;
+    if (metodo !== 'cta_corriente' && montoCobrado === '' && totalEntregaHoy > 0) {
+      const aCuenta = await confirm({
+        title: '¿Queda fiado?',
+        message: `No cargaste cuánto abona. ${pesos(totalEntregaHoy)} van a la cuenta de ${clienteActual.nombre_negocio}.`,
+        confirmLabel: 'Dejar fiado',
+        cancelLabel: 'Cargar monto',
+        tone: 'primary',
+      });
+      if (!aCuenta) return;
+      metodo = 'cta_corriente';
+    }
+
     setIsSubmitting(true);
 
-    const cobroFinal = metodoPago === 'cta_corriente' ? 0 : cobradoNum;
+    const cobroFinal = metodo === 'cta_corriente' ? 0 : cobradoNum;
 
     const payload = {
       cliente_id: clienteActual.id,
@@ -266,7 +288,7 @@ export const RepartoView = () => {
           : null,
       monto_total: totalEntregaHoy,
       monto_cobrado: cobroFinal,
-      metodo_pago: metodoPago,
+      metodo_pago: metodo,
       pedido_ids: pedidosCliente.map((p) => p.id),
       observacion:
         descuentoNum > 0 ? `Descuento aplicado: -$${descuentoNum}` : '',
@@ -324,13 +346,13 @@ export const RepartoView = () => {
 
       const nuevoResumen = {
         efectivo:
-          resumenViaje.efectivo + (metodoPago === 'efectivo' ? cobroFinal : 0),
+          resumenViaje.efectivo + (metodo === 'efectivo' ? cobroFinal : 0),
         transferencia:
           resumenViaje.transferencia +
-          (metodoPago === 'transferencia' ? cobroFinal : 0),
+          (metodo === 'transferencia' ? cobroFinal : 0),
         fiado:
           resumenViaje.fiado +
-          (metodoPago === 'cta_corriente' ? totalEntregaHoy : 0),
+          (metodo === 'cta_corriente' ? totalEntregaHoy : 0),
         productos: nuevosProductos,
         envases: nuevosEnvases,
       };
@@ -339,7 +361,7 @@ export const RepartoView = () => {
       if (Object.values(movimientos).some((m) => m.entregado > 0)) {
         setPedidos((previos) => previos.filter((x) => x.cliente_id !== clienteActual.id));
       }
-      notify.success(`Guardado. Nuevo saldo: $${Math.abs(nuevoSaldoProyectado)}`);
+      notify.success(`Guardado. Nuevo saldo: ${pesos(Math.abs(nuevoSaldoProyectado))}`);
 
       avanzarOSalir(nuevoResumen);
     } catch (error) {
@@ -358,16 +380,31 @@ export const RepartoView = () => {
     }
   };
 
+  const terminarViaje = (resumenFinal) => {
+    localStorage.removeItem(STORAGE_KEY);
+    navigate('/reparto/resumen', {
+      state: { resumen: resumenFinal, nombreRuta: recorrido?.nombre },
+    });
+  };
+
+  const finalizarViaje = async () => {
+    const seguro = await confirm({
+      title: 'Finalizar viaje',
+      message: `Estás en la parada ${indiceActual + 1} de ${clientesRuta.length}. Lo que no confirmaste no se guarda.`,
+      confirmLabel: 'Finalizar',
+      cancelLabel: 'Seguir',
+      tone: 'primary',
+    });
+    if (seguro) terminarViaje(resumenViaje);
+  };
+
   const avanzarOSalir = (resumenActualizado = resumenViaje) => {
     const siguiente = clientesRuta.findIndex((c, i) => i > indiceActual && seVisita(c, soloConPedido));
     if (siguiente !== -1) {
       setIndiceActual(siguiente);
       window.scrollTo(0, 0);
     } else {
-      localStorage.removeItem(STORAGE_KEY);
-      navigate('/reparto/resumen', {
-        state: { resumen: resumenActualizado, nombreRuta: recorrido?.nombre },
-      });
+      terminarViaje(resumenActualizado);
     }
   };
 
@@ -376,6 +413,15 @@ export const RepartoView = () => {
   const totalEnvasesCliente = Object.values(
     clienteActual.stock_envases || {}
   ).reduce((a, b) => a + Math.max(Number(b || 0), 0), 0);
+
+  const { lista: productosVisibles, ocultos } = productosDeLaParada({
+    catalogo,
+    pedidos: pedidosCliente,
+    envases: clienteActual.envases_detalle,
+    movimientos,
+    busqueda: busquedaProducto,
+    verTodos,
+  });
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans">
@@ -415,7 +461,7 @@ export const RepartoView = () => {
                     : 'text-primary-dark'
                 }`}
               >
-                ${Math.abs(saldoAnterior)}{' '}
+                {pesos(Math.abs(saldoAnterior))}{' '}
                 <span className="text-sm font-bold opacity-70">
                   {saldoAnterior > 0 ? '(Debe)' : ''}
                 </span>
@@ -464,10 +510,23 @@ export const RepartoView = () => {
             <Package size={24} className="mr-3 text-primary" /> Carga y Entrega
           </h3>
 
+          <div className="relative mb-5">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-primary" size={20} />
+            <input
+              type="search"
+              aria-label="Buscar producto"
+              placeholder="Buscar producto..."
+              value={busquedaProducto}
+              onChange={(e) => setBusquedaProducto(e.target.value)}
+              className="field pl-12 pr-4"
+            />
+          </div>
+
           <div className="space-y-5">
-            {catalogo
-              .filter((p) => p.activo)
-              .map((prod) => (
+            {productosVisibles.length === 0 && (
+              <p className="text-sm text-secondary text-center py-2">No hay productos con ese nombre.</p>
+            )}
+            {productosVisibles.map((prod) => (
                 <div
                   key={prod.id}
                   className="border-b border-primary-light/10 pb-5 last:border-0 last:pb-0"
@@ -491,7 +550,7 @@ export const RepartoView = () => {
                       </div>
                     </div>
                     <span className="text-sm font-bold text-primary bg-primary/10 px-3 py-1 rounded-lg shrink-0">
-                      ${prod.precio_actual}
+                      {pesos(prod.precio_actual)}
                     </span>
                   </div>
 
@@ -570,6 +629,12 @@ export const RepartoView = () => {
                 </div>
               ))}
           </div>
+
+          {!busquedaProducto && (ocultos > 0 || verTodos) && (
+            <Button variant="soft" size="md" fullWidth className="mt-5" onClick={() => setVerTodos(!verTodos)}>
+              {verTodos ? 'Ver menos' : `Ver los otros ${ocultos} productos`}
+            </Button>
+          )}
         </div>
 
         {/* DEVOLUCIÓN DIRECTA DE ENVASES VACÍOS */}
@@ -657,13 +722,13 @@ export const RepartoView = () => {
           <div className="space-y-3 text-base text-secondary mb-6 bg-sand-50 p-4 md:p-5 rounded-2xl border border-primary-light/20 font-medium">
             <div className="flex justify-between items-center">
               <p>Venta de hoy:</p>{' '}
-              <p className="font-bold text-primary text-lg">${totalEntregaHoy}</p>
+              <p className="font-bold text-primary text-lg">{pesos(totalEntregaHoy)}</p>
             </div>
             <div className="flex justify-between items-center">
-              <p>Deuda Anterior:</p> <p className="text-lg">${saldoAnterior}</p>
+              <p>Deuda Anterior:</p> <p className="text-lg">{pesos(saldoAnterior)}</p>
             </div>
             <div className="flex justify-between items-center border-t border-primary-light/30 pt-3 mt-1 font-black text-primary-dark text-xl">
-              <p>Total a Pagar:</p> <p>${deudaTotal}</p>
+              <p>Total a Pagar:</p> <p>{pesos(deudaTotal)}</p>
             </div>
           </div>
 
@@ -714,7 +779,7 @@ export const RepartoView = () => {
               {nuevoSaldoProyectado > 0 ? 'Queda debiendo:' : 'Saldo a favor:'}
             </span>
             <span className="text-2xl font-black">
-              ${Math.abs(nuevoSaldoProyectado)}
+              {pesos(Math.abs(nuevoSaldoProyectado))}
             </span>
           </div>
         </div>
@@ -743,24 +808,24 @@ export const RepartoView = () => {
         </div>
 
         {/* PAGINADOR Y AGREGAR AL PASO */}
-        <div className="flex justify-between items-center px-2 py-6 text-sm font-bold text-secondary">
+        <div className="flex justify-between items-center gap-1 py-6 text-sm font-bold text-secondary">
           <Button
             disabled={indiceActual === 0}
             onClick={() => setIndiceActual(indiceActual - 1)}
-            variant="ghost" size="sm"
+            variant="ghost" size="sm" className="px-2"
           >
             &lt; Anterior
           </Button>
           <Button
             onClick={abrirModalAgregar}
-            variant="soft" size="md"
+            variant="soft" size="sm"
           >
             <UserPlus size={18} className="mr-2" /> Agregar al paso
           </Button>
           <Button
             disabled={indiceActual === clientesRuta.length - 1}
             onClick={() => setIndiceActual(indiceActual + 1)}
-            variant="ghost" size="sm"
+            variant="ghost" size="sm" className="px-2"
           >
             Siguiente &gt;
           </Button>
@@ -768,7 +833,7 @@ export const RepartoView = () => {
 
         <Button
           variant="secondary" size="lg" fullWidth
-          onClick={() => avanzarOSalir()}
+          onClick={finalizarViaje}
           leftIcon={<Check size={20} strokeWidth={3} />}
         >
           Finalizar viaje
