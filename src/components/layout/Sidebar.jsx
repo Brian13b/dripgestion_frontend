@@ -63,18 +63,9 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
         collapsed ? 'lg:w-20' : 'lg:w-64'
       )}
     >
-      {/* Cabecera: Marca + Botón Colapsar */}
-      <div className={clsx('bg-primary-dark h-32 border-b-4 border-primary shadow-md flex flex-col justify-between py-3 transition-all duration-300', collapsed ? 'items-center px-2' : 'px-4')}>
-        <button type="button" onClick={onToggleCollapse} title={collapsed ? 'Expandir menú' : 'Colapsar menú'} aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
-          className={clsx(
-            'flex items-center gap-1.5 p-0.5 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition shrink-0 cursor-pointer',
-            collapsed ? 'self-center' : 'self-end'
-          )}
-        >
-          {collapsed ? (<PanelLeftOpen size={18} />) : ( <> <PanelLeftClose size={18} /> <span className="text-sm font-semibold">Colapsar menú</span> </>)}
-        </button>
-
-        <div className={clsx('flex items-center min-w-0 mb-1', collapsed ? 'justify-center' : 'gap-3')}>
+      {/* Cabecera: solo la marca, con la misma altura que el PageHeader */}
+      <div className={clsx('bg-primary-dark h-24 shrink-0 border-b-4 border-primary shadow-md flex items-center transition-all duration-300', collapsed ? 'justify-center px-2' : 'px-4')}>
+        <div className={clsx('flex items-center min-w-0', collapsed ? 'justify-center' : 'gap-3')}>
           {tenant?.logo_url ? (
             <img
               src={tenant.logo_url}
@@ -128,7 +119,20 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
       </nav>
 
       {/* Pie: Usuario actual + Cerrar sesión */}
-      <div className="p-3 border-t border-sand-100 bg-sand-50/60">
+      <div className="p-3 border-t border-sand-100 bg-sand-50/60 space-y-2">
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          title={collapsed ? 'Expandir menú' : undefined}
+          aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
+          className={clsx(
+            'w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold text-secondary hover:bg-sand-100 hover:text-primary-dark transition active:scale-95 cursor-pointer',
+            collapsed ? 'px-2' : 'px-4'
+          )}
+        >
+          {collapsed ? <PanelLeftOpen size={16} className="shrink-0" /> : <PanelLeftClose size={16} className="shrink-0" />}
+          {!collapsed && <span>Colapsar menú</span>}
+        </button>
         <button
           type="button"
           onClick={handleLogout}
