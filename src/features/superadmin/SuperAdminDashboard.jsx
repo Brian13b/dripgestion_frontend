@@ -10,6 +10,7 @@ import { tenantService } from '../../api/tenantService';
 import { LoadingState } from '../../components/primitives/StateBlock';
 import { ShieldCheck, LogOut, Building2, Plus, Power, PowerOff, ExternalLink, Pencil, X } from 'lucide-react';
 import { notify } from '../../lib/notify';
+import { CobrosPanel } from './CobrosPanel';
 
 export default function SuperAdminDashboard() {
   const confirm = useConfirm();
@@ -142,6 +143,8 @@ export default function SuperAdminDashboard() {
             Salir
           </Button>
         </div>
+
+        <CobrosPanel />
 
         {/* Formulario: Nueva Empresa + Admin */}
         <form
