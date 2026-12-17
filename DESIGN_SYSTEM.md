@@ -38,7 +38,8 @@ Evitar `text-4xl+` fuera de Login / hero del portal.
 - **Inputs:** 44px (utilidad `field`).
 - **Page header:** mínimo 96px, `px-5 md:px-12 lg:px-16`, `py-5 md:py-6`, sticky, `rounded-b-3xl`, borde inferior `primary` de 4px.
 - **Radios:** botones/inputs `rounded-xl` (CTA `lg`: `rounded-2xl`) · cards `rounded-2xl`/`3xl` (utilidad `card`) · modales `rounded-3xl` · avatares/toggles `rounded-full`.
-- **Contenedor:** `max-w-7xl mx-auto px-5 md:px-12 lg:px-16`; gaps de grilla `gap-4 md:gap-6`.
+- **Contenedor:** `max-w-[120rem] mx-auto px-5 md:px-12 lg:px-16` (llena el ancho disponible, también con el menú colapsado; solo se centra en pantallas muy grandes). Las pantallas pensadas angostas (detalle de cliente, reparto) pasan su propio `maxWidth`. Gaps de grilla `gap-4 md:gap-6`.
+- **Entrada de listas y tarjetas:** clase `anim-rise` + `style={stagger(i)}` (`src/lib/motion.js`): 35ms entre elementos, tope de 10. Solo al montar; respeta movimiento reducido.
 
 ## 4. Liquid Glass
 

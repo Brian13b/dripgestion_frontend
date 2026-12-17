@@ -17,6 +17,7 @@ import { CobroModal } from './CobroModal';
 import { textoEnvases } from '../../lib/envases';
 import { pesos } from '../../lib/dinero';
 import { haceCuanto } from '../../lib/fechas';
+import { stagger } from '../../lib/motion';
 
 const POR_PAGINA = 25;
 const SIN = '__sin__'; // valor del filtro: "sin zona" / "sin repartidor"
@@ -251,11 +252,11 @@ export const ClientesList = () => {
           />
         ) : (
           <ul className="bg-white rounded-3xl border border-sand-100 shadow-sm overflow-hidden divide-y divide-sand-100">
-            {clientesPaginados.map((c) => {
+            {clientesPaginados.map((c, i) => {
               const envases = envasesDe(c);
               const visita = haceCuanto(c.ultima_visita);
               return (
-                <li key={c.id} className="flex items-center gap-2 pr-3 md:pr-4 hover:bg-sand-50/70 transition-colors">
+                <li key={c.id} style={stagger(i, 25)} className="anim-rise flex items-center gap-2 pr-3 md:pr-4 hover:bg-sand-50/70 transition-colors">
                   <Link to={`/clientes/${c.id}`} state={{ desdeLista: true }} className="flex-1 min-w-0 flex items-start justify-between gap-3 py-3 pl-4 md:pl-5">
                     <span className="min-w-0 block">
                       <span className="block font-bold text-primary-dark leading-tight truncate">{c.nombre_negocio}</span>

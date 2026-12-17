@@ -8,14 +8,16 @@ import { Package, Users, DollarSign, TrendingUp, ChevronRight, Droplet, MapPin, 
 import { dashboardService } from '../../api/dashboardService';
 import { Button } from '../../components/primitives/Button';
 import { pesos } from '../../lib/dinero';
+import { stagger } from '../../lib/motion';
 
-const StatCard = ({ title, value, subtext, icon, isPrimary = false }) => {
+const StatCard = ({ title, value, subtext, icon, isPrimary = false, indice = 0 }) => {
   const IconComponent = icon;
   // El valor se achica según el ancho de la tarjeta y su largo: un monto grande no se sale.
   const tamanoValor = `min(3rem, ${(160 / Math.max(String(value).length, 1)).toFixed(1)}cqi)`;
   return (
     <div
-      className={`min-w-0 p-4 md:p-6 rounded-3xl shadow-sm border flex flex-col justify-between transition-transform hover:-translate-y-1 ${
+      style={stagger(indice, 60)}
+      className={`anim-rise min-w-0 p-4 md:p-6 rounded-3xl shadow-sm border flex flex-col justify-between transition-[transform,box-shadow] duration-200 ease-out [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-md ${
         isPrimary
           ? 'bg-primary text-white border-primary shadow-primary/20'
           : 'bg-white border-primary-light/20'
@@ -98,6 +100,7 @@ export const Dashboard = () => {
                 title="Clientes Activos"
                 value={stats.clientes_activos}
                 icon={Users}
+                indice={0}
               />
               <StatCard
                 title="Envases en Calle"
@@ -108,17 +111,20 @@ export const Dashboard = () => {
                     : undefined
                 }
                 icon={Package}
+                indice={1}
               />
               <StatCard
                 title="Recaudación Hoy"
                 value={pesos(stats.recaudacion_hoy)}
                 icon={DollarSign}
                 isPrimary
+                indice={2}
               />
               <StatCard
                 title="Deuda en Calle"
                 value={pesos(stats.saldos_pendientes || stats.deuda_en_calle)}
                 icon={TrendingUp}
+                indice={3}
               />
             </>
           ) : (

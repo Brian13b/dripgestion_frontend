@@ -10,6 +10,7 @@ import { productosService } from '../../api/productoService';
 import { AlquileresTab } from '../equipos/AlquileresTab';
 import { pesos } from '../../lib/dinero';
 import { normalizar } from '../../lib/productosReparto';
+import { stagger } from '../../lib/motion';
 
 const UNIDADES_MEDIDA = [
   { value: 'unidad', label: 'Unidad' },
@@ -450,10 +451,11 @@ export const PreciosView = () => {
                     <p className="text-sm text-secondary text-center py-8">No hay productos con ese nombre.</p>
                   )}
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-4 md:gap-6">
-                    {productosVisibles.map((prod) => (
+                    {productosVisibles.map((prod, i) => (
                       <div
                         key={prod.id}
-                        className={`bg-white p-6 rounded-3xl shadow-sm border-2 transition-all flex flex-col justify-between ${
+                        style={stagger(i)}
+                        className={`anim-rise bg-white p-6 rounded-3xl shadow-sm border-2 transition-all flex flex-col justify-between ${
                           !prod.activo
                             ? 'border-dashed border-sand-200 opacity-60 grayscale'
                             : 'border-primary-light/20 hover:border-primary hover:shadow-md'
