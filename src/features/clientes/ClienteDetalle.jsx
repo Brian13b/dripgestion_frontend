@@ -227,9 +227,9 @@ export const ClienteDetalle = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans">
-      <PageHeader title={cliente.nombre_negocio} subtitle={[cliente.direccion, cliente.zona].filter(Boolean).join(' · ')} maxWidth="max-w-4xl" />
+      <PageHeader title={cliente.nombre_negocio} subtitle={[cliente.direccion, cliente.zona].filter(Boolean).join(' · ')} />
 
-      <PageContent maxWidth="max-w-4xl" className="space-y-4">
+      <PageContent className="space-y-4">
         <Button variant="ghost" size="sm" onClick={volver}><ArrowLeft size={18} /> Clientes</Button>
 
         {cliente.activo === false && (

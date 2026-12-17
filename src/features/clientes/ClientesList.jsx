@@ -259,7 +259,7 @@ export const ClientesList = () => {
             action={hayFiltros && <Button variant="soft" onClick={limpiarFiltros}><FilterX size={18} /> Limpiar filtros</Button>}
           />
         ) : (
-          <ul className="bg-white rounded-3xl border border-sand-100 shadow-sm overflow-hidden divide-y divide-sand-100">
+          <ul className="bg-white rounded-3xl border border-sand-100 shadow-sm overflow-hidden grid grid-cols-1 xl:grid-cols-2 [&>li]:border-b [&>li]:border-sand-100">
             {clientesPaginados.map((c, i) => {
               const envases = envasesDe(c);
               const visita = haceCuanto(c.ultima_visita);

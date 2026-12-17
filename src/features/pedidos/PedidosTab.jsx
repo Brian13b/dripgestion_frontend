@@ -56,7 +56,7 @@ export const PedidosTab = ({ esAdmin, recorridos, creando, onCerrarAlta }) => {
   const pedidos = lista?.vista === vista ? lista.datos : null;
 
   return (
-    <div className="max-w-4xl space-y-3">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {esAdmin && (
           <SegmentedControl

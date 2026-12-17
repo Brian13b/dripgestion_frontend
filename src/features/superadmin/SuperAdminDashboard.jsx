@@ -129,12 +129,11 @@ export default function SuperAdminDashboard() {
   return (
     <div className="min-h-screen bg-background pb-16 font-sans">
       <PageHeader
-        maxWidth="max-w-6xl"
         title="Panel SuperAdmin"
         subtitle="Distribuidoras y accesos"
       />
 
-      <PageContent maxWidth="max-w-6xl" className="space-y-8">
+      <PageContent className="space-y-8">
         <div className="flex items-center justify-between gap-3">
           <p className="text-secondary font-medium">
             Hola, {user?.full_name || 'Administrador'} · <span className="font-bold text-primary-dark">{tenants.length} empresas</span>

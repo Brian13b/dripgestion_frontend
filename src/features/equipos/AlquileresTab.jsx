@@ -32,7 +32,7 @@ export const AlquileresTab = ({ creando, onCerrarAlta }) => {
   const cuantos = (estado) => equipos.filter((e) => e.estado === estado).length;
 
   return (
-    <div className="max-w-4xl space-y-3">
+    <div className="space-y-3">
       {equipos.length === 0 ? (
         <EmptyState icon={PackageOpen} title="Todavía no cargaste equipos para alquilar o prestar" />
       ) : (
