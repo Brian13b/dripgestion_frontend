@@ -9,7 +9,7 @@ import { Button } from './Button';
  *  - <h1> con el nombre de la sección + <p> muy breve de qué se hace ahí.
  *  - Como máximo UNA acción a la derecha, y solo para crear/agregar algo.
  */
-export const PageHeader = ({ title, subtitle, actions, maxWidth = 'max-w-7xl', className }) => (
+export const PageHeader = ({ title, subtitle, actions, maxWidth = 'max-w-[120rem]', className }) => (
   <header
     className={clsx(
       'sticky top-0 z-20 text-white',

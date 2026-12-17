@@ -7,6 +7,7 @@ import { recorridoService } from '../../api/recorridoService';
 import { AuthContext } from '../../context/AuthContext';
 import { userService } from '../../api/userService';
 import { pesos } from '../../lib/dinero';
+import { stagger } from '../../lib/motion';
 
 const getFechaLocalHoy = () => {
   const hoy = new Date();
@@ -172,13 +173,15 @@ export const HistorialView = () => {
         
         {loading ? <p className="text-center text-secondary mt-10 text-xl tracking-wider animate-pulse">Buscando operaciones...</p> : movimientos.length === 0 ? <div className="bg-white p-10 md:p-16 rounded-3xl border border-dashed border-primary-light/40 text-center"><Clock size={40} className="mx-auto text-primary-light mb-3" /><p className="text-secondary text-xl tracking-wide">No se registraron movimientos.</p></div> : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4 md:gap-6">
-            {movimientos.map(mov => (
-              <div key={mov.id} className="bg-white p-5 rounded-3xl shadow-sm border border-primary-light/20 relative overflow-hidden hover:shadow-md transition-all">
-                <div className={`absolute left-0 top-0 bottom-0 w-2 ${mov.metodo_pago === 'efectivo' ? 'bg-success' : mov.metodo_pago === 'transferencia' ? 'bg-primary' : 'bg-orange-400'}`}></div>
-                <div className="flex justify-between items-start gap-3 mb-3 pl-3">
+            {movimientos.map((mov, i) => (
+              <div key={mov.id} style={stagger(i)} className="anim-rise bg-white p-5 rounded-3xl shadow-sm border border-primary-light/20 relative overflow-hidden hover:shadow-md transition-shadow duration-200">
+                <div className="flex justify-between items-start gap-3 mb-3">
                   <div className="min-w-0">
                     <span className="font-bold text-primary-dark text-xl tracking-wide block leading-tight pr-2">{mov.cliente}</span>
-                    <span className="text-sm text-secondary font-medium block mt-1">{mov.hora}</span>
+                    <span className="text-sm text-secondary font-medium mt-1 flex items-center gap-2">
+                      <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${mov.metodo_pago === 'efectivo' ? 'bg-success' : mov.metodo_pago === 'transferencia' ? 'bg-primary' : 'bg-orange-400'}`} />
+                      {mov.hora}
+                    </span>
                     {mov.visita_excepcional && (
                       <span className="inline-block mt-2 text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                         Visita excepcional
@@ -190,9 +193,9 @@ export const HistorialView = () => {
                     <span className="text-[10px] font-bold uppercase text-secondary bg-sand-100 px-2 py-0.5 rounded-md">{mov.metodo_pago === 'cta_corriente' ? 'Fiado' : mov.metodo_pago}</span>
                   </div>
                 </div>
-                <div className="pl-3 mt-4">
+                <div className="mt-4">
                   <p className="text-primary-dark font-medium text-sm bg-primary-light/20 border border-primary-light/30 inline-block px-3 py-1.5 rounded-xl">{mov.resumen_productos}</p>
-                  {mov.observacion && <p className="text-sm text-secondary italic mt-3 border-l-2 border-primary-light/50 pl-3 py-1 bg-sand-50 rounded-r-lg">"{mov.observacion}"</p>}
+                  {mov.observacion && <p className="text-sm text-secondary italic mt-3 border border-primary-light/40 px-3 py-1.5 bg-sand-50 rounded-xl">"{mov.observacion}"</p>}
                 </div>
               </div>
             ))}

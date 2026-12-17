@@ -9,6 +9,7 @@ import { pedidosService } from '../../api/pedidoService';
 import { notify } from '../../lib/notify';
 import { pesos } from '../../lib/dinero';
 import { formatear, fromISO } from '../../lib/fechas';
+import { stagger } from '../../lib/motion';
 import { PedidoModal } from './PedidoModal';
 import { CargaModal } from './CargaModal';
 
@@ -71,8 +72,8 @@ export const PedidosTab = ({ esAdmin, recorridos, creando, onCerrarAlta }) => {
         <EmptyState icon={ClipboardList} title={VISTAS[vista].vacio} />
       ) : (
         <ul className="space-y-3">
-          {pedidos.map((p) => (
-            <li key={p.id} className="bg-white rounded-3xl border border-sand-100 shadow-sm p-5">
+          {pedidos.map((p, i) => (
+            <li key={p.id} style={stagger(i)} className="anim-rise bg-white rounded-3xl border border-sand-100 shadow-sm p-5">
               <div className="flex items-start justify-between gap-3">
                 <p className="font-bold text-primary-dark">{p.cliente_nombre}</p>
                 <p className={clsx('shrink-0 text-sm font-bold', p.atrasado ? 'text-danger' : 'text-secondary')}>

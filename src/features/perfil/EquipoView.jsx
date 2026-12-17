@@ -9,6 +9,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { userService } from '../../api/userService';
 import { UsuarioModal } from './UsuarioModal';
 import { notify } from '../../lib/notify';
+import { stagger } from '../../lib/motion';
 
 export const EquipoView = () => {
   const confirm = useConfirm();
@@ -93,8 +94,8 @@ export const EquipoView = () => {
       <PageContent className="grid grid-cols-1 xl:grid-cols-2 gap-4 content-start">
         {loading ? (
           <div className="col-span-full"><LoadingState label="Cargando equipo..." /></div>
-        ) : equipo.map(miembro => (
-          <div key={miembro.id} className="bg-white p-5 rounded-3xl border border-primary-light/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        ) : equipo.map((miembro, i) => (
+          <div key={miembro.id} style={stagger(i)} className="anim-rise bg-white p-5 rounded-3xl border border-primary-light/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className={`flex items-center gap-4 min-w-0 ${miembro.is_active ? '' : 'opacity-50'}`}>
               <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${miembro.role === 'admin' ? 'bg-amber-100 text-amber-600' : 'bg-primary-light/20 text-primary'}`}>
                 {miembro.role === 'admin' ? <Shield size={24}/> : <Truck size={24}/>}

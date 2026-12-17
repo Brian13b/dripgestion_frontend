@@ -12,6 +12,7 @@ import { userService } from '../../api/userService';
 import { clientesService } from '../../api/clienteService';
 import { recorridoService } from '../../api/recorridoService';
 import { notify } from '../../lib/notify';
+import { stagger } from '../../lib/motion';
 import { RecorridoModal } from './RecorridoModal';
 import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { useTenant } from '../../context/TenantContext';
@@ -148,10 +149,10 @@ export const RecorridosList = () => {
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
-            {recorridos.map((recorrido) => {
+            {recorridos.map((recorrido, i) => {
               const clientesEnRuta = recorrido.clientes_orden || [];
               return (
-                <div key={recorrido.id} className="bg-white p-6 rounded-3xl shadow-sm border border-primary-light/20 relative flex flex-col hover:shadow-md transition-shadow">
+                <div key={recorrido.id} style={stagger(i)} className="anim-rise bg-white p-6 rounded-3xl shadow-sm border border-primary-light/20 relative flex flex-col hover:shadow-md transition-shadow duration-200">
                   {esAdmin && (
                     <div className="absolute top-6 right-5 flex space-x-2 text-gray-400">
                       <Button onClick={() => setRutaParaConfigurar(recorrido)} variant="soft" size="sm" iconOnly aria-label="Editar ruta"><Pencil size={18} /></Button>

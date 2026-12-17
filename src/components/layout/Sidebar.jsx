@@ -18,14 +18,22 @@ const SidebarItem = ({ to, icon, label, collapsed, matchPrefixes = [] }) => {
       title={collapsed ? label : undefined}
       className={clsx(
         'flex items-center rounded-2xl text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98]',
-        collapsed ? 'justify-center px-2 py-3' : 'gap-3.5 px-4 py-3',
+        'px-4 py-3',
         isActive
           ? 'bg-primary text-white shadow-md shadow-primary/25 font-bold'
           : 'text-secondary hover:bg-primary/10 hover:text-primary-dark'
       )}
     >
       <IconComponent size={20} strokeWidth={isActive ? 2.5 : 2} className="shrink-0" />
-      {!collapsed && <span className="truncate">{label}</span>}
+      <span
+        aria-hidden={collapsed}
+        className={clsx(
+          'truncate whitespace-nowrap overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-out',
+          collapsed ? 'max-w-0 opacity-0 ml-0' : 'max-w-[11rem] opacity-100 ml-3.5',
+        )}
+      >
+        {label}
+      </span>
     </Link>
   );
 };
