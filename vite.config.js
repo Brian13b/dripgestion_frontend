@@ -31,6 +31,8 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // Handlers de los avisos push (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         runtimeCaching: [
           {

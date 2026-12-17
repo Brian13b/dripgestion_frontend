@@ -16,6 +16,7 @@ import {
 } from '../../lib/fechas';
 import { TurnoModal } from './TurnoModal';
 import { DeshacerModal } from './DeshacerModal';
+import { AvisosTurnos } from './AvisosTurnos';
 
 const VISTAS = [
   { value: 'mes', label: 'Mensual' },
@@ -287,6 +288,8 @@ export const CalendarioView = () => {
       />
 
       <PageContent className="space-y-5">
+        {!esAdmin && <AvisosTurnos />}
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <SegmentedControl options={VISTAS} value={vista} onChange={setVista} size="md" className="self-start" />
           <div className="flex items-center gap-2">
