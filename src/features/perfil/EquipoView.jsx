@@ -97,7 +97,7 @@ export const EquipoView = () => {
         ) : equipo.map((miembro, i) => (
           <div key={miembro.id} style={stagger(i)} className="anim-rise bg-white p-5 rounded-3xl border border-primary-light/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
             <div className={`flex items-center gap-4 min-w-0 ${miembro.is_active ? '' : 'opacity-50'}`}>
-              <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${miembro.role === 'admin' ? 'bg-amber-100 text-amber-600' : 'bg-primary-light/20 text-primary'}`}>
+              <div className={`w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center ${miembro.role === 'admin' ? 'bg-aviso-100 text-aviso-600' : 'bg-primary-light/20 text-primary'}`}>
                 {miembro.role === 'admin' ? <Shield size={24}/> : <Truck size={24}/>}
               </div>
               <div className="min-w-0">

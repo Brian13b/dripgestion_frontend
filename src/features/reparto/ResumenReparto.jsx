@@ -70,7 +70,7 @@ export const ResumenReparto = () => {
               <span className="flex items-center font-bold text-secondary">
                 <BookOpen size={20} className="mr-3 text-primary" /> A Cuenta (Fiado)
               </span>
-              <span className="font-black text-2xl text-orange-500">
+              <span className="font-black text-2xl text-alerta-500">
                 {pesos(resumen.fiado)}
               </span>
             </div>
@@ -107,28 +107,28 @@ export const ResumenReparto = () => {
 
         {/* BALANCE DE ENVASES RETORNABLES */}
         {listaEnvases.length > 0 && (
-          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-emerald-200">
-            <h3 className="font-bold text-primary-dark text-xl mb-5 border-b border-emerald-100 pb-3 tracking-wide flex items-center gap-2">
-              <Recycle size={22} className="text-emerald-600" /> Balance de Envases
+          <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-ok-200">
+            <h3 className="font-bold text-primary-dark text-xl mb-5 border-b border-ok-100 pb-3 tracking-wide flex items-center gap-2">
+              <Recycle size={22} className="text-ok-600" /> Balance de Envases
             </h3>
             <div className="space-y-4">
               {listaEnvases.map((env, index) => (
                 <div
                   key={index}
-                  className="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/70"
+                  className="bg-ok-50/50 p-4 rounded-2xl border border-ok-200/70"
                 >
                   <p className="font-bold text-primary-dark text-lg mb-3 tracking-wide">
                     {env.nombre}
                   </p>
                   <div className="flex justify-between text-sm font-bold text-secondary mb-2">
                     <span>Entregados</span>
-                    <span className="bg-white px-3 py-1 rounded-lg border border-emerald-200 text-primary-dark">
+                    <span className="bg-white px-3 py-1 rounded-lg border border-ok-200 text-primary-dark">
                       {env.entregado}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm font-bold text-secondary">
                     <span>Devueltos (Vacíos)</span>
-                    <span className="bg-white px-3 py-1 rounded-lg border border-emerald-200 text-primary-dark">
+                    <span className="bg-white px-3 py-1 rounded-lg border border-ok-200 text-primary-dark">
                       {env.devuelto}
                     </span>
                   </div>

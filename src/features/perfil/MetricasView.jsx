@@ -105,7 +105,7 @@ export const MetricasView = () => {
             <p className="text-2xl font-black text-primary-dark">${data.kpis.recaudacion_mes}</p>
           </div>
           <div className="bg-white p-5 rounded-3xl shadow-sm border border-primary-light/20">
-            <Wallet size={24} className="text-orange-500 mb-2" />
+            <Wallet size={24} className="text-alerta-500 mb-2" />
             <p className="text-xs font-bold text-secondary uppercase">Deuda Total</p>
             <p className="text-2xl font-black text-primary-dark">${data.kpis.deuda_en_calle}</p>
           </div>

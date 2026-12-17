@@ -16,8 +16,9 @@ Tokens en `src/index.css`; componentes en `src/components/primitives/`.
 | Arena | `sand-50/100/200` | Hover, bordes, inputs |
 | Texto apagado | `secondary` | Descripciones, labels |
 | Éxito / Peligro | `success` / `danger` | Cobros OK / acciones destructivas |
+| Estados suaves | `ok-*` · `alerta-*` · `aviso-*` · `info-*` | Chips, banners y fondos suaves: `ok` entregado / al día, `alerta` pendiente / atención, `aviso` a revisar, `info` informativo. Variantes 50–800, ej. `bg-ok-50 text-ok-700 border-ok-200` |
 
-Regla: no usar `slate-*` ni colores sueltos para UI nueva; usar los roles de arriba.
+Regla: no usar `slate-*`, `emerald-*`, `orange-*`, `amber-*`, `sky-*` ni otros colores sueltos para UI nueva; usar los roles de arriba.
 
 ## 2. Tipografía (Inter)
 

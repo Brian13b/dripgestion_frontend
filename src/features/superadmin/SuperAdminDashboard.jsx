@@ -301,7 +301,7 @@ export default function SuperAdminDashboard() {
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-bold ${
                             tenant.is_active
-                              ? 'bg-emerald-100 text-emerald-700'
+                              ? 'bg-ok-100 text-ok-700'
                               : 'bg-danger/10 text-danger'
                           }`}
                         >

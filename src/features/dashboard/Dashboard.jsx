@@ -145,26 +145,26 @@ export const Dashboard = () => {
         {isAdmin && envasesPorTipo.length > 0 && (
           <div className="mt-6 bg-white p-5 rounded-3xl border border-primary-light/25 shadow-sm">
             <h3 className="text-xs font-bold text-secondary uppercase tracking-widest mb-3 flex items-center gap-2">
-              <Recycle size={16} className="text-emerald-600" />
+              <Recycle size={16} className="text-ok-600" />
               Detalle de Envases Retornables en Calle
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {envasesPorTipo.map((env) => (
                 <div
                   key={env.tipo_envase_id}
-                  className="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-3.5 flex items-center justify-between"
+                  className="bg-ok-50/70 border border-ok-200/70 rounded-2xl p-3.5 flex items-center justify-between"
                 >
                   <div className="min-w-0 pr-2">
                     <p className="font-bold text-primary-dark text-sm truncate">
                       {env.nombre}
                     </p>
                     {env.valor_total > 0 && (
-                      <p className="text-xs text-emerald-700 font-semibold">
+                      <p className="text-xs text-ok-700 font-semibold">
                         ${env.valor_total.toLocaleString('es-AR')}
                       </p>
                     )}
                   </div>
-                  <span className="text-xl font-black text-emerald-800 bg-white px-3 py-1 rounded-xl border border-emerald-200 shrink-0">
+                  <span className="text-xl font-black text-ok-800 bg-white px-3 py-1 rounded-xl border border-ok-200 shrink-0">
                     {env.cantidad}
                   </span>
                 </div>

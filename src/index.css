@@ -40,6 +40,30 @@
   --color-danger:        var(--color-danger);
   --color-secondary:     var(--color-secondary);
 
+  /* Semánticos con variantes: mismas tonalidades que Tailwind, con nombre por significado.
+     ok = confirmado / al día / entregado · alerta = pendiente / atención · aviso = revisar · info = informativo */
+  --color-ok-50:   var(--color-emerald-50);
+  --color-ok-100:  var(--color-emerald-100);
+  --color-ok-200:  var(--color-emerald-200);
+  --color-ok-600:  var(--color-emerald-600);
+  --color-ok-700:  var(--color-emerald-700);
+  --color-ok-800:  var(--color-emerald-800);
+
+  --color-alerta-50:  var(--color-orange-50);
+  --color-alerta-200: var(--color-orange-200);
+  --color-alerta-300: var(--color-orange-300);
+  --color-alerta-400: var(--color-orange-400);
+  --color-alerta-500: var(--color-orange-500);
+  --color-alerta-700: var(--color-orange-700);
+  --color-alerta-800: var(--color-orange-800);
+
+  --color-aviso-100: var(--color-amber-100);
+  --color-aviso-600: var(--color-amber-600);
+  --color-aviso-700: var(--color-amber-700);
+
+  --color-info-50:  var(--color-sky-50);
+  --color-info-700: var(--color-sky-700);
+
   /* Radio de borde — escala sutil y consistente */
   --radius-sm:   0.375rem;   /*  6px  — inputs pequeños, badges              */
   --radius-md:   0.625rem;   /* 10px  — inputs estándar, botones secundarios */

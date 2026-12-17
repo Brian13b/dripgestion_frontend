@@ -147,7 +147,7 @@ export const HistorialView = () => {
               <div className="grid grid-cols-3 gap-1 sm:gap-3 text-center">
                 <div><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Efectivo</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-success">{pesos(resumenMes.efectivo)}</p></div>
                 <div className="border-x border-primary-light/30"><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Transferencia</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-primary">{pesos(resumenMes.transferencia)}</p></div>
-                <div><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Fiado</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-orange-500">{pesos(resumenMes.fiado)}</p></div>
+                <div><p className="text-[10px] sm:text-xs md:text-sm font-bold text-secondary uppercase sm:tracking-wider mb-1">Fiado</p><p className="text-base sm:text-2xl lg:text-4xl tabular-nums font-black text-alerta-500">{pesos(resumenMes.fiado)}</p></div>
               </div>
               {resumenMes.visitas_excepcionales > 0 && (
                 <p className="mt-4 pt-3 border-t border-primary-light/30 text-sm font-semibold text-secondary text-center">
@@ -179,7 +179,7 @@ export const HistorialView = () => {
                   <div className="min-w-0">
                     <span className="font-bold text-primary-dark text-xl tracking-wide block leading-tight pr-2">{mov.cliente}</span>
                     <span className="text-sm text-secondary font-medium mt-1 flex items-center gap-2">
-                      <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${mov.metodo_pago === 'efectivo' ? 'bg-success' : mov.metodo_pago === 'transferencia' ? 'bg-primary' : 'bg-orange-400'}`} />
+                      <span aria-hidden="true" className={`w-2 h-2 rounded-full shrink-0 ${mov.metodo_pago === 'efectivo' ? 'bg-success' : mov.metodo_pago === 'transferencia' ? 'bg-primary' : 'bg-alerta-400'}`} />
                       {mov.hora}
                     </span>
                     {mov.visita_excepcional && (
@@ -189,7 +189,7 @@ export const HistorialView = () => {
                     )}
                   </div>
                   <div className="text-right shrink-0">
-                    <span className={`font-black text-2xl block ${mov.metodo_pago === 'cta_corriente' ? 'text-orange-500' : 'text-primary-dark'}`}>{pesos(mov.metodo_pago === 'cta_corriente' ? mov.monto_total : mov.monto_cobrado)}</span>
+                    <span className={`font-black text-2xl block ${mov.metodo_pago === 'cta_corriente' ? 'text-alerta-500' : 'text-primary-dark'}`}>{pesos(mov.metodo_pago === 'cta_corriente' ? mov.monto_total : mov.monto_cobrado)}</span>
                     <span className="text-[10px] font-bold uppercase text-secondary bg-sand-100 px-2 py-0.5 rounded-md">{mov.metodo_pago === 'cta_corriente' ? 'Fiado' : mov.metodo_pago}</span>
                   </div>
                 </div>
