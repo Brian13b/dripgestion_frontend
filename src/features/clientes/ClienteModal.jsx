@@ -137,6 +137,8 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
                 <SelectorUbicacion
                   latitud={formData.latitud}
                   longitud={formData.longitud}
+                  direccion={formData.direccion}
+                  zona={formData.zona}
                   onChange={(latitud, longitud) => setFormData((f) => ({ ...f, latitud, longitud }))}
                 />
               </Suspense>
