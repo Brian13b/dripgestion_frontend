@@ -12,6 +12,7 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
   const isEditing = Boolean(clienteId);
   const [isLoading, setIsLoading] = useState(false);
   const [hasPinConfigured, setHasPinConfigured] = useState(false);
+  const [pinNuevo, setPinNuevo] = useState(null); // PIN a asignar al guardar (solo al editar)
 
   const [formData, setFormData] = useState({
     nombre_negocio: '',
@@ -32,6 +33,7 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
         try {
           const data = await clientesService.getById(clienteId);
           setHasPinConfigured(data.has_pin || false);
+          setPinNuevo(null);
           setFormData({
             nombre_negocio: data.nombre_negocio || '',
             direccion: data.direccion || '',
@@ -54,6 +56,7 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
     } else if (isOpen && !isEditing) {
       const randomPin = Math.floor(1000 + Math.random() * 9000).toString();
       setHasPinConfigured(false);
+      setPinNuevo(null);
       setFormData({
         nombre_negocio: '',
         direccion: '',
@@ -76,13 +79,16 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
     setIsLoading(true);
 
     const dataToSend = { ...formData };
-    if (isEditing) delete dataToSend.pin_acceso;
+    if (isEditing) {
+      if (pinNuevo) dataToSend.pin_acceso = pinNuevo;
+      else delete dataToSend.pin_acceso;
+    }
 
     try {
       let clienteGuardado;
       if (isEditing) {
         clienteGuardado = await clientesService.update(clienteId, dataToSend);
-        notify.success('Cliente actualizado');
+        notify.success(pinNuevo ? `Cliente actualizado. Su nuevo PIN es ${pinNuevo}` : 'Cliente actualizado');
       } else {
         clienteGuardado = await clientesService.create(dataToSend);
         notify.success('Cliente creado');
@@ -179,13 +185,28 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
                 <label className="block text-xs font-bold text-secondary uppercase mb-2 tracking-widest ml-1">PIN Acceso</label>
                 <div className="relative">
                   {isEditing ? (
+                    <>
                     <div className="flex items-center gap-2 w-full pl-4 pr-3 py-3 border-2 rounded-2xl bg-sand-100 border-sand-200">
                       <Lock size={18} className="text-secondary shrink-0" />
-                      {hasPinConfigured
-                        ? <span className="text-ok-600 font-bold text-sm">PIN Configurado</span>
-                        : <span className="text-secondary font-medium text-sm">Sin PIN</span>
-                      }
+                      {pinNuevo ? (
+                        <span className="font-black tracking-widest text-primary-dark">{pinNuevo}</span>
+                      ) : hasPinConfigured ? (
+                        <span className="text-ok-600 font-bold text-sm">PIN Configurado</span>
+                      ) : (
+                        <span className="text-secondary font-medium text-sm">Sin PIN</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPinNuevo(String(Math.floor(1000 + Math.random() * 9000)))}
+                        className="ml-auto shrink-0 text-xs font-bold text-primary underline cursor-pointer"
+                      >
+                        {pinNuevo ? 'Otro' : 'Restablecer'}
+                      </button>
                     </div>
+                    {pinNuevo && (
+                      <p className="mt-1.5 ml-1 text-xs text-secondary">Se asigna al guardar. Pasáselo al cliente.</p>
+                    )}
+                    </>
                   ) : (
                     <>
                       <KeyRound size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-primary" />
