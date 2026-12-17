@@ -7,3 +7,8 @@ export const dashboardService = {
     return response.data;
   },
 };
+
+export const miDiaService = {
+  // Jornada de quien reparte: turno de hoy, cobrado, entregas, camión y próximos turnos.
+  get: async () => (await api.get('/dashboard/mi-dia')).data,
+};

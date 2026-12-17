@@ -4,7 +4,8 @@ import { notify } from '../../lib/notify';
 import { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
-import { Package, Users, DollarSign, TrendingUp, ChevronRight, Droplet, MapPin, Recycle } from 'lucide-react';
+import { Package, Users, DollarSign, TrendingUp, ChevronRight, Recycle } from 'lucide-react';
+import { MiDia } from './MiDia';
 import { dashboardService } from '../../api/dashboardService';
 import { Button } from '../../components/primitives/Button';
 import { pesos } from '../../lib/dinero';
@@ -88,13 +89,16 @@ export const Dashboard = () => {
       {/* Header */}
       <PageHeader
         title={`Buenos días, ${user?.full_name?.split(' ')[0] || 'Equipo'}`}
-        subtitle={isAdmin ? 'Resumen operativo' : 'Tu recorrido de hoy'}
+        subtitle={isAdmin ? 'Resumen operativo' : 'Tu jornada de hoy'}
       />
 
       <PageContent>
+        {/* VISTA DE REPARTIDOR */}
+        {!isAdmin && <MiDia />}
+
+        {/* VISTA DE ADMIN */}
+        {isAdmin && (
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
-          {/* VISTA DE ADMIN */}
-          {isAdmin ? (
             <>
               <StatCard
                 title="Clientes Activos"
@@ -127,19 +131,8 @@ export const Dashboard = () => {
                 indice={3}
               />
             </>
-          ) : (
-            /* VISTA DE REPARTIDOR */
-            <>
-              <StatCard
-                title="Recorridos"
-                value="Mi Ruta"
-                icon={MapPin}
-                isPrimary
-              />
-              <StatCard title="Clientes" value="Ver Lista" icon={Users} />
-            </>
-          )}
         </div>
+        )}
 
         {/* DESGLOSE DE ENVASES EN CALLE POR TIPO (MULTI-RUBRO) */}
         {isAdmin && envasesPorTipo.length > 0 && (
@@ -173,6 +166,7 @@ export const Dashboard = () => {
           </div>
         )}
 
+        {isAdmin && (
         <div className="mt-8 pt-4 border-t border-primary-light/20">
           <h3 className="text-sm font-bold text-secondary uppercase tracking-wider mb-4">
             Acciones Rápidas
@@ -197,6 +191,7 @@ export const Dashboard = () => {
             </Button>
           </div>
         </div>
+        )}
       </PageContent>
     </div>
   );
