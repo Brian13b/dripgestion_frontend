@@ -19,6 +19,7 @@ import { pesos } from '../../lib/dinero';
 import { productosDeLaParada } from '../../lib/productosReparto';
 import { useConfirm } from '../../components/primitives/ConfirmContext';
 import { Miniatura } from '../../components/ui/Miniatura';
+import { Desplegable } from '../../components/ui/Desplegable';
 
 // Leaflet pesa: se descarga solo cuando el repartidor abre el mapa.
 const MapaRecorrido = lazy(() => import('../mapa/MapaRecorrido').then((m) => ({ default: m.MapaRecorrido })));
@@ -424,6 +425,11 @@ export const RepartoView = () => {
     clienteActual.stock_envases || {}
   ).reduce((a, b) => a + Math.max(Number(b || 0), 0), 0);
 
+  const unidadesEntregadas = Object.values(movimientos).reduce((a, m) => a + (m?.entregado || 0), 0);
+  const unidadesRetiradas =
+    Object.values(movimientos).reduce((a, m) => a + (m?.devuelto || 0), 0) +
+    Object.values(devolucionesDirectas).reduce((a, n) => a + (n || 0), 0);
+
   const { lista: productosVisibles, ocultos } = productosDeLaParada({
     catalogo,
     pedidos: pedidosCliente,
@@ -437,14 +443,14 @@ export const RepartoView = () => {
     <div className="min-h-screen bg-background pb-24 font-sans">
       {/* HEADER */}
       <PageHeader
-        maxWidth="max-w-2xl"
+        maxWidth="max-w-4xl"
         title="Recorrido en curso"
         subtitle={`Cliente ${indiceActual + 1} de ${clientesRuta.length}`}
         actions={<HeaderAction icon={MapaIcono} label="Mapa" onClick={() => setMapaAbierto(true)} />}
       />
 
       {/* CONTENEDOR PRINCIPAL */}
-      <PageContent maxWidth="max-w-2xl" className="space-y-5">
+      <PageContent maxWidth="max-w-4xl" className="space-y-5">
         {/* INFO CLIENTE */}
         <div className="bg-white rounded-3xl shadow-sm border border-primary-light/30 p-5 md:p-6 relative overflow-hidden">
           <span className="float-right bg-primary/10 text-primary text-xs font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider">
@@ -516,11 +522,12 @@ export const RepartoView = () => {
         ))}
 
         {/* CATÁLOGO DINÁMICO */}
-        <div className="bg-white rounded-3xl shadow-sm border border-primary-light/30 p-5 md:p-6">
-          <h3 className="font-bold text-primary-dark text-xl md:text-2xl mb-5 flex items-center border-b border-primary-light/20 pb-4 tracking-wide">
-            <Package size={24} className="mr-3 text-primary" /> Carga y Entrega
-          </h3>
-
+        <Desplegable
+          titulo="Carga y Entrega"
+          icono={Package}
+          resumen={unidadesEntregadas > 0 ? `${unidadesEntregadas} a entregar` : null}
+          className="bg-white border border-primary-light/30"
+        >
           <div className="relative mb-5">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-primary" size={20} />
             <input
@@ -533,14 +540,14 @@ export const RepartoView = () => {
             />
           </div>
 
-          <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {productosVisibles.length === 0 && (
-              <p className="text-sm text-secondary text-center py-2">No hay productos con ese nombre.</p>
+              <p className="col-span-full text-sm text-secondary text-center py-2">No hay productos con ese nombre.</p>
             )}
             {productosVisibles.map((prod) => (
                 <div
                   key={prod.id}
-                  className="border-b border-primary-light/10 pb-5 last:border-0 last:pb-0"
+                  className="rounded-2xl border border-primary-light/20 p-4"
                 >
                   <div className="flex justify-between items-start gap-2 mb-3">
                     <div className="flex items-start gap-3 min-w-0">
@@ -649,19 +656,21 @@ export const RepartoView = () => {
               {verTodos ? 'Ver menos' : `Ver los otros ${ocultos} productos`}
             </Button>
           )}
-        </div>
+        </Desplegable>
 
         {/* DEVOLUCIÓN DIRECTA DE ENVASES VACÍOS */}
         {tiposEnvase.length > 0 && (
-          <div className="bg-white rounded-3xl shadow-sm border border-ok-200/80 p-5 md:p-6">
-            <h3 className="font-bold text-primary-dark text-base md:text-lg mb-1 flex items-center">
-              <Recycle size={20} className="mr-2 text-ok-600" />
-              Retiro de Envases Vacíos (Solo devolución)
-            </h3>
+          <Desplegable
+            titulo="Retiro de Envases Vacíos (Solo devolución)"
+            icono={Recycle}
+            resumen={unidadesRetiradas > 0 ? `${unidadesRetiradas} a retirar` : null}
+            abiertoInicial={false}
+            className="bg-white border border-ok-200/80"
+          >
             <p className="text-xs text-secondary mb-4">
               Usá esta sección si el cliente devuelve envases sin llevar mercadería.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {tiposEnvase.map((env) => (
                 <div
                   key={env.id}
@@ -690,7 +699,7 @@ export const RepartoView = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </Desplegable>
         )}
 
         {/* DESCUENTO */}
