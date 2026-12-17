@@ -66,6 +66,7 @@ export const ClientesList = () => {
   const zona = params.get('zona') ?? '';
   const repartidor = params.get('rep') ?? '';
   const orden = params.get('orden') ?? 'nombre';
+  const soloBajas = params.get('baja') === '1'; // clientes dados de baja (solo admin)
   const paginaActual = Number(params.get('p')) || 1;
 
   // Cualquier cambio de filtro vuelve a la primera página.
@@ -85,7 +86,7 @@ export const ClientesList = () => {
   const fetchData = async () => {
     try {
       const [clientesData, envasesData, recorridosData] = await Promise.all([
-        clientesService.getAll(),
+        clientesService.getAll(soloBajas ? 'inactivos' : 'activos'),
         productosService.getTiposEnvase(false),
         recorridoService.getAll(),
       ]);
@@ -105,9 +106,10 @@ export const ClientesList = () => {
   };
 
   useEffect(() => {
+    setLoading(true);
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [soloBajas]);
 
   const mapaEnvases = useMemo(
     () => Object.fromEntries(tiposEnvase.map((e) => [String(e.id), e.nombre])),
@@ -223,6 +225,12 @@ export const ClientesList = () => {
                 {repartidores.map((r) => <option key={r.id} value={r.id}>{r.full_name || r.username}</option>)}
                 <option value={SIN}>Sin repartidor / sin ruta</option>
               </select>
+            )}
+            {esAdmin && (
+              <label className="flex items-center gap-2 text-sm font-semibold text-secondary cursor-pointer select-none">
+                <input type="checkbox" checked={soloBajas} onChange={(e) => cambiar('baja', e.target.checked ? '1' : '')} className="size-4 accent-[var(--color-primary)]" />
+                Ver clientes dados de baja
+              </label>
             )}
             <select className="field cursor-pointer" value={orden} onChange={(e) => cambiar('orden', e.target.value === 'nombre' ? '' : e.target.value)} aria-label="Ordenar">
               {ORDENES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

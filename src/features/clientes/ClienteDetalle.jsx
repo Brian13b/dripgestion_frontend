@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, DollarSign, Pencil, Phone, MessageCircle, Navigation, Trash2, User, ClipboardList } from 'lucide-react';
+import { ArrowLeft, DollarSign, Pencil, Phone, MessageCircle, Navigation, Trash2, User, UserX, RotateCcw, ClipboardList } from 'lucide-react';
 import { clsx } from 'clsx';
 import { PageHeader } from '../../components/primitives/PageHeader';
 import { PageContent } from '../../components/primitives/PageContent';
@@ -181,7 +181,31 @@ export const ClienteDetalle = () => {
       notify.success('Cliente eliminado exitosamente');
       navigate('/clientes', { replace: true });
     } catch (error) {
+      // 409: tiene historial, no se puede borrar. Se ofrece la baja, que lo oculta y conserva todo.
+      if (error?.response?.status === 409) return darDeBaja(true);
       notify.error(error, 'No se pudo eliminar el cliente');
+    }
+  };
+
+  const darDeBaja = async (tieneHistorial = false) => {
+    const mensaje = tieneHistorial
+      ? `"${cliente.nombre_negocio}" tiene historial y no se puede borrar. ¿Lo damos de baja? Deja de aparecer en la lista y en los recorridos, pierde el acceso al portal y se conserva todo su historial.`
+      : `"${cliente.nombre_negocio}" deja de aparecer en la lista y en los recorridos, y pierde el acceso al portal. Su historial se conserva y lo podés reactivar cuando quieras.`;
+    if (!(await confirm({ title: 'Dar de baja al cliente', message: mensaje, confirmLabel: 'Dar de baja' }))) return;
+    try {
+      setCliente(await clientesService.darDeBaja(cliente.id));
+      notify.success('Cliente dado de baja');
+    } catch (error) {
+      notify.error(error, 'No se pudo dar de baja al cliente');
+    }
+  };
+
+  const reactivar = async () => {
+    try {
+      setCliente(await clientesService.reactivar(cliente.id));
+      notify.success('Cliente reactivado');
+    } catch (error) {
+      notify.error(error, 'No se pudo reactivar al cliente');
     }
   };
 
@@ -207,6 +231,12 @@ export const ClienteDetalle = () => {
 
       <PageContent maxWidth="max-w-4xl" className="space-y-4">
         <Button variant="ghost" size="sm" onClick={volver}><ArrowLeft size={18} /> Clientes</Button>
+
+        {cliente.activo === false && (
+          <p role="status" className="rounded-2xl border border-sand-200 bg-sand-100 px-4 py-3 text-sm font-semibold text-primary-dark">
+            Cliente dado de baja: no aparece en la lista ni en los recorridos y no puede entrar al portal. Su historial se conserva.
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" size="md" onClick={() => setCobrando(true)} className="h-11"><DollarSign size={18} /> Cobrar</Button>
@@ -296,7 +326,14 @@ export const ClienteDetalle = () => {
           )}
         </section>
 
-        {esAdmin && <Button variant="dangerSoft" size="md" onClick={eliminar}><Trash2 size={18} /> Eliminar cliente</Button>}
+        {esAdmin && (cliente.activo === false ? (
+          <Button variant="soft" size="md" onClick={reactivar}><RotateCcw size={18} /> Reactivar cliente</Button>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" size="md" onClick={() => darDeBaja(false)}><UserX size={18} /> Dar de baja</Button>
+            <Button variant="dangerSoft" size="md" onClick={eliminar}><Trash2 size={18} /> Eliminar cliente</Button>
+          </div>
+        ))}
       </PageContent>
 
       {pidiendo && <PedidoModal cliente={cliente} onClose={cerrarPedido} />}
