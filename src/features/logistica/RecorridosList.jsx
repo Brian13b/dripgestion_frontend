@@ -3,7 +3,7 @@ import { PageContent } from '../../components/primitives/PageContent';
 import { LoadingState, EmptyState } from '../../components/primitives/StateBlock';
 import { useConfirm } from '../../components/primitives/ConfirmContext';
 import { Button } from '../../components/primitives/Button';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Play, Pencil, Trash2, Package, CalendarDays, Truck } from 'lucide-react';
 import { useContext } from 'react';
@@ -38,7 +38,7 @@ export const RecorridosList = () => {
   const [rutaParaPrevisualizar, setRutaParaPrevisualizar] = useState(null);
   const [rutaParaConfigurar, setRutaParaConfigurar] = useState(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [recorridosRes, clientesRes] = await Promise.all([
         recorridoService.getAll(),
@@ -56,11 +56,11 @@ export const RecorridosList = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [esAdmin]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const getNombreCliente = (id) => {
     const cliente = clientes.find(c => c.id === id);

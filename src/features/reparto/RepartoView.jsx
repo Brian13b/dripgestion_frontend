@@ -104,18 +104,18 @@ export const RepartoView = () => {
   const [busquedaCliente, setBusquedaCliente] = useState('');
   const [modalFormularioAbierta, setModalFormularioAbierta] = useState(false);
 
+  // Se refresca por id del cliente actual (no por la lista entera): reemplazar el cliente por su
+  // versión fresca mantiene el mismo id, así el efecto no se vuelve a disparar en bucle.
+  const clienteActualId = clientesRuta[indiceActual]?.id;
   useEffect(() => {
     const fetchClienteFresco = async () => {
-      if (clientesRuta.length > 0 && clientesRuta[indiceActual]) {
+      if (clienteActualId) {
         try {
-          const clienteFresco = await clientesService.getById(
-            clientesRuta[indiceActual].id
+          const clienteFresco = await clientesService.getById(clienteActualId);
+          // Por id y no por posición: si el repartidor ya avanzó, no pisa a otro cliente.
+          setClientesRuta((prevRuta) =>
+            prevRuta.map((c) => (c.id === clienteFresco.id ? clienteFresco : c))
           );
-          setClientesRuta((prevRuta) => {
-            const nuevaRuta = [...prevRuta];
-            nuevaRuta[indiceActual] = clienteFresco;
-            return nuevaRuta;
-          });
         } catch (error) {
           console.error('Error al refrescar datos del cliente', error);
         }
@@ -123,7 +123,7 @@ export const RepartoView = () => {
     };
 
     fetchClienteFresco();
-  }, [indiceActual]);
+  }, [clienteActualId]);
 
   useEffect(() => {
     if (clientesRuta && clientesRuta.length > 0) {
