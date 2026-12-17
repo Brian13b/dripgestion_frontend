@@ -18,9 +18,9 @@ export const ResumenReparto = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24 font-sans selection:bg-primary-light selection:text-primary-dark">
-      <PageHeader title="Viaje Finalizado" subtitle={nombreRuta || 'Ruta completada'} maxWidth="max-w-xl" />
+      <PageHeader title="Viaje Finalizado" subtitle={nombreRuta || 'Ruta completada'} maxWidth="max-w-4xl" />
 
-      <PageContent maxWidth="max-w-xl" className="space-y-5">
+      <PageContent maxWidth="max-w-4xl" className="space-y-5">
         <div className="flex justify-center">
           <span className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-success/10 text-success font-bold">
             <Check size={20} strokeWidth={3} /> Todo registrado
@@ -45,6 +45,7 @@ export const ResumenReparto = () => {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-primary-light/30">
           <h3 className="font-bold text-primary-dark text-xl mb-5 border-b border-primary-light/20 pb-3 tracking-wide">
             Desglose de Cobros
@@ -104,6 +105,7 @@ export const ResumenReparto = () => {
             </div>
           )}
         </div>
+        </div>
 
         {/* BALANCE DE ENVASES RETORNABLES */}
         {listaEnvases.length > 0 && (
@@ -111,7 +113,7 @@ export const ResumenReparto = () => {
             <h3 className="font-bold text-primary-dark text-xl mb-5 border-b border-ok-100 pb-3 tracking-wide flex items-center gap-2">
               <Recycle size={22} className="text-ok-600" /> Balance de Envases
             </h3>
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {listaEnvases.map((env, index) => (
                 <div
                   key={index}
