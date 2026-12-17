@@ -1,0 +1,32 @@
+/* Mapa de recorridos (Leaflet). Los colores salen de los tokens de la empresa. */
+.pin-parada {
+  --pin: var(--color-primary);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--pin);
+  color: #fff;
+  font: 800 14px/1 var(--font-sans, inherit);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+.pin-parada[data-estado='entregado'] { --pin: var(--color-success); }
+.pin-parada[data-estado='sin-visitar'] { --pin: var(--color-secondary); }
+.pin-parada[data-actual='true'] {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pin) 35%, transparent), 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.pin-yo {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 5px rgb(37 99 235 / 0.25), 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.leaflet-container { font-family: inherit; }
+.leaflet-popup-content { margin: 12px 14px; }

@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Modal, ModalHeader, ModalFooter } from '../../components/primitives/Modal';
 import { Button } from '../../components/primitives/Button';
-import { Play, X, Search, ArrowUp, ArrowDown, Plus } from 'lucide-react';
+import { Play, X, Search, ArrowUp, ArrowDown, Plus, List, Map as MapaIcono } from 'lucide-react';
+import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { notify } from '../../lib/notify';
+
+const MapaRecorrido = lazy(() => import('../mapa/MapaRecorrido').then((m) => ({ default: m.MapaRecorrido })));
+
+const VISTAS = [
+  { value: 'lista', label: 'Lista', icon: List },
+  { value: 'mapa', label: 'Mapa', icon: MapaIcono },
+];
 
 export const RecorridoModal = ({ recorrido, clientes, onClose, onComenzar }) => {
   const [clientesEnVistaPrevia, setClientesEnVistaPrevia] = useState(() => {
@@ -13,6 +21,7 @@ export const RecorridoModal = ({ recorrido, clientes, onClose, onComenzar }) => 
   });
   
   const [busquedaExcepcion, setBusquedaExcepcion] = useState('');
+  const [vista, setVista] = useState('lista');
 
   const quitarCliente = (clienteId) => setClientesEnVistaPrevia(prev => prev.filter(c => c.id !== clienteId));
   
@@ -37,9 +46,13 @@ export const RecorridoModal = ({ recorrido, clientes, onClose, onComenzar }) => 
   if (!recorrido) return null;
 
   return (
-    <Modal>
+    <Modal size={vista === 'mapa' ? 'lg' : 'md'}>
         <ModalHeader title={`Previa: ${recorrido.nombre}`} subtitle="Agregá excepciones, ordená o quitá clientes por hoy." onClose={onClose} />
         
+        <div className="px-4 pt-3 shrink-0">
+          <SegmentedControl options={VISTAS} value={vista} onChange={setVista} size="md" />
+        </div>
+
         <div className="p-4 bg-sand-50 border-b border-primary-light/20 relative z-20 shrink-0">
           <div className="relative">
             <Search className="absolute left-3 top-3 text-primary" size={20}/>
@@ -56,7 +69,15 @@ export const RecorridoModal = ({ recorrido, clientes, onClose, onComenzar }) => 
           )}
         </div>
 
-        <div className="p-4 overflow-y-auto space-y-3 flex-1 bg-white scrollbar-thin">
+        {vista === 'mapa' && (
+          <div className="p-4 overflow-y-auto flex-1 bg-white">
+            <Suspense fallback={<p className="p-6 text-center text-secondary">Cargando mapa...</p>}>
+              <MapaRecorrido className="h-[50vh]" paradas={clientesEnVistaPrevia.map((c) => ({ cliente: c, estado: 'pendiente' }))} />
+            </Suspense>
+          </div>
+        )}
+
+        <div className={`p-4 overflow-y-auto space-y-3 flex-1 bg-white scrollbar-thin ${vista === 'mapa' ? 'hidden' : ''}`}>
           {clientesEnVistaPrevia.map((cliente, index) => (
             <div key={cliente.id} className="flex items-center justify-between bg-background p-3 md:p-4 rounded-2xl border border-primary-light/30 hover:border-primary transition-colors group">
               <div className="flex items-center gap-3 md:gap-4 min-w-0">

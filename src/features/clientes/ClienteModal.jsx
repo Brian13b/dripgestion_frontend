@@ -4,6 +4,9 @@ import { Store, MapPin, Phone, MessageSquare, KeyRound, X, Lock, FileText, Check
 import { notify } from '../../lib/notify';
 import { clientesService } from '../../api/clienteService';
 import { Button } from '../../components/primitives/Button';
+import { lazy, Suspense } from 'react';
+
+const SelectorUbicacion = lazy(() => import('../mapa/SelectorUbicacion').then((m) => ({ default: m.SelectorUbicacion })));
 
 export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas = [], onSuccess }) => {
   const isEditing = Boolean(clienteId);
@@ -18,7 +21,9 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
     observaciones: '',
     pin_acceso: '',
     cuit: '',
-    condicion_iva: 'Consumidor Final'
+    condicion_iva: 'Consumidor Final',
+    latitud: null,
+    longitud: null
   });
 
   useEffect(() => {
@@ -35,7 +40,9 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
             observaciones: data.observaciones || '',
             pin_acceso: '',
             cuit: data.cuit || '',
-            condicion_iva: data.condicion_iva || 'Consumidor Final'
+            condicion_iva: data.condicion_iva || 'Consumidor Final',
+            latitud: data.latitud ?? null,
+            longitud: data.longitud ?? null
           });
         } catch (error) {
           notify.error(error, "Error al cargar cliente");
@@ -55,7 +62,9 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
         observaciones: '',
         pin_acceso: randomPin,
         cuit: '',
-        condicion_iva: 'Consumidor Final'
+        condicion_iva: 'Consumidor Final',
+        latitud: null,
+        longitud: null
       });
     }
   }, [isOpen, isEditing, clienteId, onClose]);
@@ -122,6 +131,17 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
               </datalist>
             </div>
 
+            <div>
+              <label className="block text-xs font-bold text-secondary uppercase mb-2 tracking-widest ml-1">Ubicación en el mapa</label>
+              <Suspense fallback={<div className="h-56 rounded-2xl bg-sand-100" />}>
+                <SelectorUbicacion
+                  latitud={formData.latitud}
+                  longitud={formData.longitud}
+                  onChange={(latitud, longitud) => setFormData((f) => ({ ...f, latitud, longitud }))}
+                />
+              </Suspense>
+            </div>
+
             {/* Seccion Fiscal */}
             <div>
               <label className="block text-xs font-bold text-secondary uppercase mb-2 tracking-widest ml-1">CUIT (Sin guiones)</label>
@@ -160,7 +180,7 @@ export const ClienteModal = ({ isOpen, onClose, clienteId = null, zonasSugeridas
                     <div className="flex items-center gap-2 w-full pl-4 pr-3 py-3 border-2 rounded-2xl bg-sand-100 border-sand-200">
                       <Lock size={18} className="text-secondary shrink-0" />
                       {hasPinConfigured
-                        ? <span className="text-emerald-600 font-bold text-sm">PIN Configurado</span>
+                        ? <span className="text-ok-600 font-bold text-sm">PIN Configurado</span>
                         : <span className="text-secondary font-medium text-sm">Sin PIN</span>
                       }
                     </div>

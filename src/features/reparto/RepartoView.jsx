@@ -3,9 +3,9 @@ import { PageContent } from '../../components/primitives/PageContent';
 import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { Modal, ModalHeader } from '../../components/primitives/Modal';
 import { Button } from '../../components/primitives/Button';
-import { useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Check, MapPin, Minus, Plus, Banknote, CreditCard, BookOpen, X, Search, UserPlus, Package, SkipForward, Recycle, Layers } from 'lucide-react';
+import { Check, Map as MapaIcono, MapPin, Minus, Plus, Banknote, CreditCard, BookOpen, X, Search, UserPlus, Package, SkipForward, Recycle, Layers } from 'lucide-react';
 import { recorridoService } from '../../api/recorridoService';
 import { nuevaClaveIdempotencia } from '../../lib/idempotency';
 import { clientesService } from '../../api/clienteService';
@@ -18,6 +18,9 @@ import { textoEnvases } from '../../lib/envases';
 import { pesos } from '../../lib/dinero';
 import { productosDeLaParada } from '../../lib/productosReparto';
 import { useConfirm } from '../../components/primitives/ConfirmContext';
+
+// Leaflet pesa: se descarga solo cuando el repartidor abre el mapa.
+const MapaRecorrido = lazy(() => import('../mapa/MapaRecorrido').then((m) => ({ default: m.MapaRecorrido })));
 
 export const RepartoView = () => {
   const { id } = useParams();
@@ -57,6 +60,10 @@ export const RepartoView = () => {
       ? viajeValido.resumenViaje
       : { efectivo: 0, transferencia: 0, fiado: 0, productos: {}, envases: {} };
   });
+
+  // Clientes a los que ya se les registró la entrega en este viaje (el mapa los pinta de verde).
+  const [visitados, setVisitados] = useState(() => cargarViajeLocal()?.visitados || []);
+  const [mapaAbierto, setMapaAbierto] = useState(false);
 
   const [clientesRuta, setClientesRuta] = useState(() => {
     const viajeValido = cargarViajeLocal();
@@ -134,11 +141,12 @@ export const RepartoView = () => {
           clientesRuta,
           indiceActual,
           resumenViaje,
+          visitados,
           timestamp: new Date().getTime(),
         })
       );
     }
-  }, [id, clientesRuta, indiceActual, resumenViaje, STORAGE_KEY]);
+  }, [id, clientesRuta, indiceActual, resumenViaje, visitados, STORAGE_KEY]);
 
   useEffect(() => {
     const fetchDatos = async () => {
@@ -358,6 +366,7 @@ export const RepartoView = () => {
       };
 
       setResumenViaje(nuevoResumen);
+      setVisitados((previos) => (previos.includes(clienteActual.id) ? previos : [...previos, clienteActual.id]));
       if (Object.values(movimientos).some((m) => m.entregado > 0)) {
         setPedidos((previos) => previos.filter((x) => x.cliente_id !== clienteActual.id));
       }
@@ -430,6 +439,7 @@ export const RepartoView = () => {
         maxWidth="max-w-2xl"
         title="Recorrido en curso"
         subtitle={`Cliente ${indiceActual + 1} de ${clientesRuta.length}`}
+        actions={<HeaderAction icon={MapaIcono} label="Mapa" onClick={() => setMapaAbierto(true)} />}
       />
 
       {/* CONTENEDOR PRINCIPAL */}
@@ -479,7 +489,7 @@ export const RepartoView = () => {
                   {clienteActual.envases_detalle.map((e) => (
                     <span
                       key={e.tipo_envase_id}
-                      className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md"
+                      className="text-[10px] font-bold bg-ok-100 text-ok-800 px-2 py-0.5 rounded-md"
                     >
                       {textoEnvases(e.cantidad, e.nombre)}
                     </span>
@@ -532,7 +542,9 @@ export const RepartoView = () => {
                   className="border-b border-primary-light/10 pb-5 last:border-0 last:pb-0"
                 >
                   <div className="flex justify-between items-start gap-2 mb-3">
-                    <div>
+                    <div className="flex items-start gap-3 min-w-0">
+                      <Miniatura src={prod.imagen_miniatura} icon={Package} alt="" />
+                      <div className="min-w-0">
                       <span className="font-bold text-primary-dark text-lg block">
                         {prod.nombre}
                       </span>
@@ -542,11 +554,12 @@ export const RepartoView = () => {
                           {prod.unidad_medida || 'unidad'}
                         </span>
                         {prod.es_retornable && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ok-700 bg-ok-50 px-2 py-0.5 rounded-md">
                             <Recycle size={11} />
                             {prod.tipo_envase?.nombre || 'Retornable'}
                           </span>
                         )}
+                      </div>
                       </div>
                     </div>
                     <span className="text-sm font-bold text-primary bg-primary/10 px-3 py-1 rounded-lg shrink-0">
@@ -639,9 +652,9 @@ export const RepartoView = () => {
 
         {/* DEVOLUCIÓN DIRECTA DE ENVASES VACÍOS */}
         {tiposEnvase.length > 0 && (
-          <div className="bg-white rounded-3xl shadow-sm border border-emerald-200/80 p-5 md:p-6">
+          <div className="bg-white rounded-3xl shadow-sm border border-ok-200/80 p-5 md:p-6">
             <h3 className="font-bold text-primary-dark text-base md:text-lg mb-1 flex items-center">
-              <Recycle size={20} className="mr-2 text-emerald-600" />
+              <Recycle size={20} className="mr-2 text-ok-600" />
               Retiro de Envases Vacíos (Solo devolución)
             </h3>
             <p className="text-xs text-secondary mb-4">
@@ -651,7 +664,7 @@ export const RepartoView = () => {
               {tiposEnvase.map((env) => (
                 <div
                   key={env.id}
-                  className="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-3 flex items-center justify-between"
+                  className="bg-ok-50/60 border border-ok-200/70 rounded-2xl p-3 flex items-center justify-between"
                 >
                   <span className="text-sm font-bold text-primary-dark truncate pr-2">
                     {env.nombre}
@@ -663,7 +676,7 @@ export const RepartoView = () => {
                     >
                       <Minus size={14} />
                     </Button>
-                    <span className="w-5 text-center font-black text-base text-emerald-800">
+                    <span className="w-5 text-center font-black text-base text-ok-800">
                       {devolucionesDirectas[env.id] || 0}
                     </span>
                     <Button
@@ -680,19 +693,19 @@ export const RepartoView = () => {
         )}
 
         {/* DESCUENTO */}
-        <div className="bg-orange-50/80 rounded-3xl p-5 flex justify-between items-center border border-orange-200 shadow-sm">
-          <span className="font-bold text-orange-800 text-base">
+        <div className="bg-alerta-50/80 rounded-3xl p-5 flex justify-between items-center border border-alerta-200 shadow-sm">
+          <span className="font-bold text-alerta-800 text-base">
             Descuento Promocional
           </span>
           <div className="relative w-32">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-700 font-bold">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-alerta-700 font-bold">
               $
             </span>
             <input
               type="number"
               value={descuento}
               onChange={(e) => setDescuento(e.target.value)}
-              className="w-full bg-white rounded-xl py-3 pl-8 pr-4 font-black text-primary-dark text-right outline-none shadow-inner focus:border-orange-300 border border-transparent"
+              className="w-full bg-white rounded-xl py-3 pl-8 pr-4 font-black text-primary-dark text-right outline-none shadow-inner focus:border-alerta-300 border border-transparent"
               placeholder="0"
             />
           </div>
@@ -841,6 +854,24 @@ export const RepartoView = () => {
       </PageContent>
 
       {/* MODALES */}
+      {mapaAbierto && (
+        <Modal size="lg" tall sheet onClose={() => setMapaAbierto(false)}>
+          <ModalHeader title="Mapa del recorrido" subtitle={`Parada ${indiceActual + 1} de ${clientesRuta.length}`} onClose={() => setMapaAbierto(false)} />
+          <div className="p-3 overflow-y-auto flex-1">
+            <Suspense fallback={<p className="p-6 text-center text-secondary">Cargando mapa...</p>}>
+              <MapaRecorrido
+                className="h-[62vh]"
+                actualId={clienteActual.id}
+                paradas={clientesRuta.map((c, i) => ({
+                  cliente: c,
+                  estado: visitados.includes(c.id) ? 'entregado' : i < indiceActual ? 'sin-visitar' : 'pendiente',
+                }))}
+              />
+            </Suspense>
+          </div>
+        </Modal>
+      )}
+
       {modalAgregarAbierto && (
         <Modal tall>
           <ModalHeader title="Visita Excepcional" onClose={() => setModalAgregarAbierto(false)} />
