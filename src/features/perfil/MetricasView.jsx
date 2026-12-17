@@ -130,13 +130,13 @@ export const MetricasView = () => {
             <div style={{ width: '100%', height: 350 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.grafico_comparativo} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="dia" tick={{fill: '#64748b', fontSize: 12}} />
-                  <YAxis tickFormatter={(val) => `$${val}`} tick={{fill: '#64748b', fontSize: 12}} width={80} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-sand-100)" />
+                  <XAxis dataKey="dia" tick={{fill: 'var(--color-secondary)', fontSize: 12}} />
+                  <YAxis tickFormatter={(val) => `$${val}`} tick={{fill: 'var(--color-secondary)', fontSize: 12}} width={80} />
                   <Tooltip formatter={(value) => [`$${value}`, 'Recaudado']} labelFormatter={(label) => `Día ${label}`} />
                   <Legend verticalAlign="top" height={36}/>
-                  <Line type="monotone" name={data.labels.mes_a} dataKey="mes_a" stroke="#0C4A6E" strokeWidth={4} dot={false} activeDot={{r: 6}} />
-                  <Line type="monotone" name={data.labels.mes_b} dataKey="mes_b" stroke="#94a3b8" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+                  <Line type="monotone" name={data.labels.mes_a} dataKey="mes_a" stroke="var(--color-primary)" strokeWidth={4} dot={false} activeDot={{r: 6}} />
+                  <Line type="monotone" name={data.labels.mes_b} dataKey="mes_b" stroke="var(--color-sand-200)" strokeWidth={2} strokeDasharray="5 5" dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -172,11 +172,11 @@ export const MetricasView = () => {
             <div style={{ width: '100%', height: 320 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.grafico_recorridos} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="nombre" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 13, fontWeight: 'bold'}} />
-                  <YAxis yAxisId="left" tickFormatter={(val) => `$${val}`} tick={{fill: '#64748b', fontSize: 12}} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-sand-100)" />
+                  <XAxis dataKey="nombre" axisLine={false} tickLine={false} tick={{fill: 'var(--color-secondary)', fontSize: 13, fontWeight: 'bold'}} />
+                  <YAxis yAxisId="left" tickFormatter={(val) => `$${val}`} tick={{fill: 'var(--color-secondary)', fontSize: 12}} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{fill: '#f8fafc'}} formatter={(value, name) => [name === 'recaudado' ? `$${value}` : value, name === 'recaudado' ? 'Recaudación' : 'Entregas']} />
-                  <Bar yAxisId="left" name="Recaudación" dataKey="recaudado" fill="#25A7DA" radius={[6, 6, 0, 0]} barSize={50} />
+                  <Bar yAxisId="left" name="Recaudación" dataKey="recaudado" fill="var(--color-primary)" radius={[6, 6, 0, 0]} barSize={50} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
