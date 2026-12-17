@@ -118,7 +118,7 @@ body {
   }
   .field::placeholder { color: var(--color-secondary); font-weight: 500; opacity: 0.7; }
   .field:hover  { border-color: var(--color-primary-light); }
-  .field:focus  { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(232 106 31 / 0.15); background-color: var(--color-surface); }
+  .field:focus  { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent); background-color: var(--color-surface); }
   .field:disabled { opacity: 0.55; cursor: not-allowed; }
   /* Variante grande para montos y datos clave en la calle */
   .field-lg { min-height: var(--h-btn-lg); padding-top: 0.75rem; padding-bottom: 0.75rem; font-size: 1.125rem; }
@@ -143,6 +143,14 @@ body {
 /* `backwards` y no `both`: si la animación de transform quedara aplicada, la página sería el
    bloque contenedor de los `fixed` de adentro y los modales se centrarían respecto de ella. */
 @utility anim-page    { animation: page-in 220ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+@keyframes rise-in    { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* Entrada escalonada: cada elemento define su retraso con --d (30-80ms entre uno y otro). */
+@utility anim-rise    { animation: rise-in 420ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) backwards; }
+@keyframes ring-out   { 0% { opacity: .5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes rings-in   { from { opacity: 0; transform: scale(0.88); } to { opacity: 0.25; transform: none; } }
+/* Ondas que salen del logo mientras se carga el espacio de trabajo. */
+@utility anim-ring-out { animation: ring-out 1.4s cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) infinite; }
+@utility anim-rings-in { animation: rings-in 1100ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @utility anim-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
