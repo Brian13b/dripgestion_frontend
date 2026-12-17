@@ -29,6 +29,19 @@ export const productosService = {
     return response.data;
   },
 
+  // Foto del producto (se sube ya reducida, ver lib/imagen.js). Devuelve el producto actualizado.
+  subirImagen: async (id, archivo) => {
+    const form = new FormData();
+    form.append('file', archivo);
+    const response = await api.post(`/productos/${id}/imagen`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data;
+  },
+
+  quitarImagen: async (id) => {
+    const response = await api.delete(`/productos/${id}/imagen`);
+    return response.data;
+  },
+
   // --- TIPOS DE ENVASE ---
   getTiposEnvase: async (soloActivos = false) => {
     const response = await api.get('/productos/tipos-envase', {
@@ -49,6 +62,18 @@ export const productosService = {
 
   toggleTipoEnvase: async (id) => {
     const response = await api.put(`/productos/tipos-envase/${id}/toggle`);
+    return response.data;
+  },
+
+  subirImagenEnvase: async (id, archivo) => {
+    const form = new FormData();
+    form.append('file', archivo);
+    const response = await api.post(`/productos/tipos-envase/${id}/imagen`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data;
+  },
+
+  quitarImagenEnvase: async (id) => {
+    const response = await api.delete(`/productos/tipos-envase/${id}/imagen`);
     return response.data;
   },
 };

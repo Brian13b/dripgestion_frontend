@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { clsx } from 'clsx';
-import { ClipboardList, Pencil, Truck } from 'lucide-react';
+import { ClipboardList, Package, Pencil, Truck } from 'lucide-react';
+import { Miniatura } from '../../components/ui/Miniatura';
 import { Button } from '../../components/primitives/Button';
 import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { LoadingState, EmptyState } from '../../components/primitives/StateBlock';
@@ -80,7 +81,14 @@ export const PedidosTab = ({ esAdmin, recorridos, creando, onCerrarAlta }) => {
                   {p.atrasado ? 'Atrasado · ' : ''}{dia(p.fecha_entrega)}
                 </p>
               </div>
-              <p className="text-sm text-primary-dark mt-1">{p.items.map((i) => `${i.cantidad} ${i.nombre}`).join(' · ')}</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                {p.items.map((i) => (
+                  <span key={i.producto_id} className="inline-flex items-center gap-2 text-sm text-primary-dark">
+                    <Miniatura src={i.imagen_miniatura} icon={Package} size="sm" alt="" />
+                    {i.cantidad} {i.nombre}
+                  </span>
+                ))}
+              </div>
               {p.nota && <p className="text-sm italic text-secondary">"{p.nota}"</p>}
               <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
                 <p className="text-sm font-black tabular-nums text-primary-dark">

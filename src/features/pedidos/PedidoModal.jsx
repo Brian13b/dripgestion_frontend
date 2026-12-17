@@ -8,6 +8,8 @@ import { clientesService } from '../../api/clienteService';
 import { recorridoService } from '../../api/recorridoService';
 import { notify } from '../../lib/notify';
 import { pesos } from '../../lib/dinero';
+import { Package } from 'lucide-react';
+import { Miniatura } from '../../components/ui/Miniatura';
 import { addDays, diaSemanaApi, fromISO, toISO } from '../../lib/fechas';
 
 const diasDeRuta = (recorridos, clienteId) =>
@@ -122,9 +124,12 @@ export const PedidoModal = ({ pedido, cliente, onClose, onGuardado }) => {
             <ul className="divide-y divide-sand-100">
               {datos.productos.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0">
-                    <span className="block font-bold text-primary-dark truncate">{p.nombre}</span>
-                    <span className="block text-xs text-secondary">{pesos(p.precio_actual)}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Miniatura src={p.imagen_miniatura} icon={Package} size="sm" alt="" />
+                    <span className="min-w-0">
+                      <span className="block font-bold text-primary-dark truncate">{p.nombre}</span>
+                      <span className="block text-xs text-secondary">{pesos(p.precio_actual)}</span>
+                    </span>
                   </span>
                   <input
                     type="number" min="0" max="10000" step="1" inputMode="numeric" placeholder="0"

@@ -3,6 +3,8 @@ import { Modal, ModalHeader } from '../../components/primitives/Modal';
 import { LoadingState } from '../../components/primitives/StateBlock';
 import { pedidosService } from '../../api/pedidoService';
 import { notify } from '../../lib/notify';
+import { Package } from 'lucide-react';
+import { Miniatura } from '../../components/ui/Miniatura';
 import { diaSemanaApi, fromISO, toISO, DIAS_LARGOS } from '../../lib/fechas';
 
 /** Cuánto hay que subir al camión: suma de los pedidos confirmados de un día y una ruta. */
@@ -44,8 +46,11 @@ export const CargaModal = ({ recorridos, onClose }) => {
         ) : (
           <ul className="divide-y divide-sand-100">
             {carga.map((i) => (
-              <li key={i.producto_id} className="flex justify-between gap-3 py-2">
-                <span className="font-bold text-primary-dark">{i.nombre}</span>
+              <li key={i.producto_id} className="flex items-center justify-between gap-3 py-2">
+                <span className="flex items-center gap-3 font-bold text-primary-dark">
+                  <Miniatura src={i.imagen_miniatura} icon={Package} size="sm" alt="" />
+                  {i.nombre}
+                </span>
                 <span className="font-black tabular-nums text-primary-dark">{i.cantidad}</span>
               </li>
             ))}
