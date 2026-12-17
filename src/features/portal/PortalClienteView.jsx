@@ -1,15 +1,25 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
 import { notify } from '../../lib/notify';
 import { urlWhatsapp } from '../../lib/whatsapp';
 import { LoadingState } from '../../components/primitives/StateBlock';
 import { Button } from '../../components/primitives/Button';
-import { LogOut, Package, DollarSign, MessageCircle, AlertCircle, FileText, Droplet } from 'lucide-react';
+import { LogOut, Package, DollarSign, MessageCircle, AlertCircle, FileText, Droplet, ShoppingBag } from 'lucide-react';
 import { AuthContext } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
 import { portalService } from '../../api/portalService';
 import { textoEnvases } from '../../lib/envases';
 import { pesos } from '../../lib/dinero';
 import { stagger } from '../../lib/motion';
+import { PedidoPortalModal } from './PedidoPortalModal';
+import { fromISO, formatear } from '../../lib/fechas';
+
+const ESTADO_PEDIDO = {
+  pendiente: { texto: 'Esperando confirmación', clase: 'bg-aviso-100 text-aviso-700' },
+  confirmado: { texto: 'Confirmado', clase: 'bg-ok-100 text-ok-700' },
+  entregado: { texto: 'Entregado', clase: 'bg-ok-100 text-ok-700' },
+  rechazado: { texto: 'Rechazado', clase: 'bg-danger/10 text-danger' },
+  cancelado: { texto: 'Cancelado', clase: 'bg-sand-100 text-secondary' },
+};
 
 // Tamaño del monto: 2.25rem como máximo, y menos si el texto es largo (relativo al ancho de la tarjeta).
 const tamanoMonto = (texto) => `min(2.25rem, ${(165 / Math.max(texto.length, 1)).toFixed(1)}cqi)`;
@@ -20,6 +30,9 @@ export const PortalClienteView = () => {
   const [cuenta, setCuenta] = useState(null);
   const [movimientos, setMovimientos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pedidos, setPedidos] = useState([]);
+  const [armandoPedido, setArmandoPedido] = useState(false);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     const cargarDatos = async () => {
@@ -27,6 +40,7 @@ export const PortalClienteView = () => {
         const dataCuenta = await portalService.getMiCuenta();
         setCuenta(dataCuenta);
         setMovimientos(dataCuenta.ultimos_movimientos || []);
+        if (dataCuenta.pedidos_activos) setPedidos(await portalService.getMisPedidos());
       } catch (error) {
         console.error('Error cargando portal', error);
         notify.error(error, 'No se pudo cargar tu portal');
@@ -35,7 +49,18 @@ export const PortalClienteView = () => {
       }
     };
     cargarDatos();
-  }, []);
+  }, [version]);
+
+  const cerrarPedido = useCallback(() => setArmandoPedido(false), []);
+  const cancelar = async (id) => {
+    try {
+      await portalService.cancelarPedido(id);
+      notify.success('Pedido cancelado');
+      setVersion((v) => v + 1);
+    } catch (error) {
+      notify.error(error, 'No se pudo cancelar el pedido');
+    }
+  };
 
   // Si la empresa no cargo su WhatsApp no se ofrece un enlace a un numero inexistente.
   const whatsappPedido = urlWhatsapp(
@@ -90,13 +115,13 @@ export const PortalClienteView = () => {
           tapa el borde superior del contenido que sube con el margen negativo (el aviso de saldo). */}
       <div className="relative z-10 p-5 w-full max-w-2xl -mt-6 space-y-5">
         {cuenta?.saldo_dinero > 0 && (
-          <div style={stagger(0)} className="anim-rise bg-orange-50 border border-orange-200 rounded-3xl p-5 flex items-start space-x-4 shadow-sm">
-            <AlertCircle size={28} className="shrink-0 mt-0.5 text-orange-500" />
+          <div style={stagger(0)} className="anim-rise bg-alerta-50 border border-alerta-200 rounded-3xl p-5 flex items-start space-x-4 shadow-sm">
+            <AlertCircle size={28} className="shrink-0 mt-0.5 text-alerta-500" />
             <div>
-              <p className="font-bold text-orange-800 text-lg tracking-wide">
+              <p className="font-bold text-alerta-800 text-lg tracking-wide">
                 Tenés un saldo pendiente
               </p>
-              <p className="text-sm text-orange-700 font-medium mt-1">
+              <p className="text-sm text-alerta-700 font-medium mt-1">
                 Por favor, recordá abonar en la próxima visita.
               </p>
             </div>
@@ -161,10 +186,44 @@ export const PortalClienteView = () => {
           </div>
         </div>
 
+        {cuenta?.pedidos_activos && (
+          <Button onClick={() => setArmandoPedido(true)} size="lg" fullWidth>
+            <ShoppingBag size={26} className="mr-3" /> Hacer un pedido
+          </Button>
+        )}
+
+        {pedidos.length > 0 && (
+          <div className="space-y-3">
+            <h3 className="font-bold text-primary-dark text-xl tracking-wide flex items-center">
+              <ShoppingBag size={22} className="mr-2 text-primary" /> Mis pedidos
+            </h3>
+            {pedidos.map((p) => {
+              const estado = ESTADO_PEDIDO[p.estado] ?? ESTADO_PEDIDO.pendiente;
+              return (
+                <div key={p.id} className="bg-white p-4 rounded-2xl shadow-sm border border-primary-light/20">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-primary-dark">Para el {formatear(fromISO(p.fecha_entrega), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                      <p className="text-sm text-secondary font-medium">{p.items.map((i) => `${i.cantidad} ${i.nombre}`).join(' + ')}</p>
+                    </div>
+                    <span className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold ${estado.clase}`}>{estado.texto}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="font-black text-primary-dark">{pesos(p.total_estimado)}</p>
+                    {p.estado === 'pendiente' && (
+                      <Button variant="ghost" size="sm" onClick={() => cancelar(p.id)}>Cancelar pedido</Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {whatsappPedido ? (
           <Button
             onClick={handlePedirPorWhatsApp}
-            variant="whatsapp" size="lg" fullWidth
+            variant={cuenta?.pedidos_activos ? 'secondary' : 'whatsapp'} size="lg" fullWidth
           >
             <MessageCircle size={28} className="mr-3" /> Hacer Pedido por WhatsApp
           </Button>
@@ -217,6 +276,15 @@ export const PortalClienteView = () => {
           </div>
         </div>
       </div>
+      {armandoPedido && (
+        <PedidoPortalModal
+          onClose={cerrarPedido}
+          onCreado={() => {
+            setArmandoPedido(false);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
     </div>
   );
 };
