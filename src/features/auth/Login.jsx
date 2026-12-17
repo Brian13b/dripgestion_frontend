@@ -3,7 +3,7 @@ import { Button } from '../../components/primitives/Button';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
-import { Droplet, Eye, EyeOff, Lock, MessageCircle, ShieldCheck, User } from 'lucide-react';
+import { Boxes, Building2, ClipboardList, CreditCard, Droplet, Eye, EyeOff, Lock, MessageCircle, ShieldCheck, Truck, User } from 'lucide-react';
 import { BotonInstalar } from '../../components/ui/BotonInstalar';
 import { notify } from '../../lib/notify';
 import { urlWhatsapp } from '../../lib/whatsapp';
@@ -18,6 +18,20 @@ const textoSobre = (hex) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#1C1917' : '#FFFFFF';
 };
+
+// Tiempo que se muestra la pantalla de carga antes de entrar al panel.
+const REDIRECT_MS = 1500;
+
+const DESTACADOS_EMPRESA = [
+  { icon: ClipboardList, titulo: 'Pedidos al instante', detalle: 'Cargalos, seguilos y confirmalos sin papeles.' },
+  { icon: Boxes, titulo: 'Stock siempre claro', detalle: 'Sabé qué tenés y qué te falta reponer.' },
+  { icon: Truck, titulo: 'Reparto ordenado', detalle: 'Cada entrega y cada cobro, registrados.' },
+];
+const DESTACADOS_CENTRAL = [
+  { icon: Building2, titulo: 'Empresas', detalle: 'Alta, datos fiscales y marca de cada distribuidora.' },
+  { icon: CreditCard, titulo: 'Suscripciones', detalle: 'Planes, vencimientos y pagos al día.' },
+  { icon: ShieldCheck, titulo: 'Accesos', detalle: 'Control de quién entra y con qué permisos.' },
+];
 
 export const Login = () => {
   const { login, user } = useContext(AuthContext);
@@ -37,6 +51,7 @@ export const Login = () => {
   const redirectTimer = useRef(null);
 
   const isRootDomain = !tenant || !tenant.id;
+  const destacados = isRootDomain ? DESTACADOS_CENTRAL : DESTACADOS_EMPRESA;
 
   const homeByRole = (role) => {
     const r = role?.toLowerCase();
@@ -71,7 +86,7 @@ export const Login = () => {
       setIsTransitioning(true);
       redirectTimer.current = setTimeout(() => {
         navigate(homeByRole(userData.role), { replace: true });
-      }, 1100);
+      }, REDIRECT_MS);
     } catch (error) {
       console.error('Error en login:', error);
       loginInFlight.current = false;
@@ -100,41 +115,82 @@ export const Login = () => {
       {/* CAPA DE TRANSICIÓN: círculo que se expande desde el botón de ingreso */}
       <div
         aria-hidden={!isTransitioning}
-        className="absolute inset-0 bg-primary-dark z-50 flex flex-col items-center justify-center text-white pointer-events-none"
+        role="status"
+        className="absolute inset-0 bg-primary-dark z-50 flex flex-col items-center justify-center pointer-events-none overflow-hidden"
         style={{
+          color: onDark,
           clipPath: isTransitioning ? 'circle(150% at 50% 75%)' : 'circle(0% at 50% 75%)',
           transition: 'clip-path 600ms cubic-bezier(0.23, 1, 0.32, 1)',
         }}
       >
         <div
-          className="flex flex-col items-center"
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(55% 45% at 50% 42%, color-mix(in srgb, var(--color-primary) 30%, transparent), transparent 70%)' }}
+        />
+        <div
+          className="relative flex flex-col items-center px-6 text-center"
           style={{
             opacity: isTransitioning ? 1 : 0,
             transform: isTransitioning ? 'none' : 'translateY(8px)',
             transition: 'opacity 300ms ease-out 250ms, transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 250ms',
           }}
         >
-          <div className="w-24 h-24 bg-white/10 backdrop-blur-xl rounded-full flex items-center justify-center mb-5 anim-pulse-soft">
-            <Droplet size={52} className="text-white fill-white/20" />
+          <div className="relative w-24 h-24 mb-7">
+            {isTransitioning && (
+              <>
+                <span className="absolute inset-0 rounded-3xl border-2 border-primary anim-ring-out" />
+                <span className="absolute inset-0 rounded-3xl border-2 border-primary anim-ring-out" style={{ '--d': '700ms' }} />
+              </>
+            )}
+            <div className="relative w-full h-full bg-white rounded-3xl flex items-center justify-center overflow-hidden shadow-xl shadow-black/30">
+              {tenant?.logo_url ? (
+                <img src={tenant.logo_url} alt="" className="w-full h-full object-contain p-3" />
+              ) : isRootDomain ? (
+                <ShieldCheck size={44} className="text-primary" strokeWidth={1.75} />
+              ) : (
+                <Droplet size={44} className="text-primary" strokeWidth={1.75} />
+              )}
+            </div>
           </div>
-          <h2 className="text-3xl md:text-5xl font-black tracking-tight">Cargando tu espacio...</h2>
+          <h2 className="text-2xl md:text-4xl font-bold tracking-tight">Preparando tu espacio</h2>
+          <p className="mt-2 opacity-60">{tenant?.nombre || 'Drip Gestión'}</p>
+
+          {/* Barra de progreso: se llena en el mismo tiempo que tarda la redirección */}
+          <div className="mt-8 w-56 h-1 rounded-full overflow-hidden" style={{ backgroundColor: 'color-mix(in srgb, currentColor 18%, transparent)' }}>
+            <div
+              className="h-full w-full rounded-full bg-primary origin-left"
+              style={{
+                transform: isTransitioning ? 'scaleX(1)' : 'scaleX(0)',
+                transition: isTransitioning ? `transform ${REDIRECT_MS - 450}ms cubic-bezier(0.4, 0, 0.2, 1) 350ms` : 'none',
+              }}
+            />
+          </div>
         </div>
       </div>
 
       {/* Lado Izquierdo: marca */}
-      <div className="relative overflow-hidden bg-primary-dark lg:w-[46%] lg:min-h-screen flex flex-col justify-between px-8 md:px-14 pt-10 pb-24 lg:py-14 z-10 rounded-b-[2rem] lg:rounded-none"
-        style={{ color: onDark }}>
-        {/* Anillos concéntricos: el único recurso decorativo */}
-        <svg aria-hidden="true" className="absolute -left-40 -bottom-40 w-[34rem] h-[34rem] text-primary opacity-[0.14] pointer-events-none" viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <div
+        className="relative overflow-hidden bg-primary-dark lg:w-[46%] lg:min-h-screen flex flex-col justify-between px-8 md:px-14 pt-10 pb-24 lg:py-14 z-10 rounded-b-[2rem] lg:rounded-none"
+        style={{ color: onDark }}
+      >
+        {/* Luz y anillos en el color de la empresa */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(70% 55% at 100% 0%, color-mix(in srgb, var(--color-primary) 38%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--color-primary) 26%, transparent), transparent 70%)',
+          }}
+        />
+        <svg aria-hidden="true" className="absolute -right-48 -top-48 w-[40rem] h-[40rem] text-primary opacity-25 pointer-events-none anim-rings-in" viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="1.5">
           <circle cx="200" cy="200" r="60" />
           <circle cx="200" cy="200" r="110" />
           <circle cx="200" cy="200" r="160" />
           <circle cx="200" cy="200" r="210" />
         </svg>
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(60% 50% at 0% 100%, rgb(232 106 31 / 0.18), transparent 70%)' }} />
 
-        <div className="relative flex items-center gap-4">
-          <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-lg shadow-black/30">
+        <div className="relative flex items-center gap-4 anim-rise">
+          <div className="w-16 h-16 lg:w-20 lg:h-20 bg-white rounded-2xl flex items-center justify-center overflow-hidden shrink-0 shadow-xl shadow-black/30 ring-4 ring-white/10">
             {tenant?.logo_url ? (
               <img
                 src={tenant.logo_url}
@@ -153,25 +209,39 @@ export const Login = () => {
         </div>
 
         <div className="relative hidden lg:block max-w-md">
-          <h1 className="text-5xl font-bold tracking-tight leading-[1.05]">
+          <h1 className="text-5xl font-bold tracking-tight leading-[1.05] anim-rise" style={{ '--d': '60ms' }}>
             {tenant?.nombre || 'Drip Gestión'}
           </h1>
-          <p className="mt-4 text-lg leading-relaxed opacity-70">
+          <p className="mt-4 text-lg leading-relaxed opacity-70 anim-rise" style={{ '--d': '110ms' }}>
             {isRootDomain
               ? 'Administración central de la plataforma.'
-              : 'Pedidos, stock y reparto de tu distribuidora en un solo lugar.'}
+              : 'Todo tu negocio en un solo lugar, desde el celular o la computadora.'}
           </p>
+
+          <ul className="mt-10 space-y-4">
+            {destacados.map(({ icon: Icon, titulo, detalle }, i) => (
+              <li key={titulo} className="flex items-start gap-4 anim-rise" style={{ '--d': `${170 + i * 60}ms` }}>
+                <span className="w-11 h-11 rounded-xl bg-primary/20 ring-1 ring-primary/30 flex items-center justify-center shrink-0">
+                  <Icon size={20} className="text-primary-light" strokeWidth={1.75} />
+                </span>
+                <span>
+                  <span className="block font-semibold">{titulo}</span>
+                  <span className="block text-sm opacity-60 leading-snug">{detalle}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="relative hidden lg:block text-sm opacity-45">
-          {isRootDomain ? 'Panel de administración' : 'Gestión y distribución'}
+        <p className="relative hidden lg:block text-sm opacity-45 anim-rise" style={{ '--d': '350ms' }}>
+          {isRootDomain ? 'Panel de administración' : 'Con tecnología de Drip Gestión'}
         </p>
       </div>
 
       {/* Lado Derecho: formulario */}
       <div className="flex-1 px-5 -mt-16 lg:mt-0 mb-8 lg:mb-0 z-20 flex items-center justify-center">
         <div className="bg-white lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl shadow-black/5 lg:shadow-none p-7 md:p-10 lg:p-0 w-full max-w-sm md:max-w-md lg:max-w-sm">
-          <div className="mb-8">
+          <div className="mb-8 anim-rise" style={{ '--d': '80ms' }}>
             <h2 className="text-3xl font-bold text-primary-dark tracking-tight">
               Iniciá sesión
             </h2>
@@ -180,14 +250,14 @@ export const Login = () => {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5 anim-rise" style={{ '--d': '140ms' }}>
             <div>
               <label htmlFor="login-user" className="block text-sm font-semibold text-primary-dark mb-2">
                 {isRootDomain ? 'Usuario' : 'Usuario o teléfono'}
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <User size={19} className="text-secondary" />
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-150 group-focus-within:text-primary text-secondary">
+                  <User size={19} />
                 </div>
                 <input
                   id="login-user"
@@ -206,9 +276,9 @@ export const Login = () => {
               <label htmlFor="login-pass" className="block text-sm font-semibold text-primary-dark mb-2">
                 Contraseña o PIN
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock size={19} className="text-secondary" />
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors duration-150 group-focus-within:text-primary text-secondary">
+                  <Lock size={19} />
                 </div>
                 <input
                   id="login-pass"
@@ -234,7 +304,7 @@ export const Login = () => {
             <Button
               type="submit"
               disabled={isLoading}
-              variant="dark" size="lg" fullWidth
+              variant="primary" size="lg" fullWidth
             >
               {isLoading ? 'Verificando...' : 'Ingresar'}
             </Button>
