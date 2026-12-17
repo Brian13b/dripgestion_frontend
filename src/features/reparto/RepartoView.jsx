@@ -443,14 +443,14 @@ export const RepartoView = () => {
     <div className="min-h-screen bg-background pb-24 font-sans">
       {/* HEADER */}
       <PageHeader
-        maxWidth="max-w-4xl"
+        maxWidth="max-w-5xl"
         title="Recorrido en curso"
         subtitle={`Cliente ${indiceActual + 1} de ${clientesRuta.length}`}
         actions={<HeaderAction icon={MapaIcono} label="Mapa" onClick={() => setMapaAbierto(true)} />}
       />
 
       {/* CONTENEDOR PRINCIPAL */}
-      <PageContent maxWidth="max-w-4xl" className="space-y-5">
+      <PageContent maxWidth="max-w-5xl" className="space-y-5">
         {/* INFO CLIENTE */}
         <div className="bg-white rounded-3xl shadow-sm border border-primary-light/30 p-5 md:p-6 relative overflow-hidden">
           <span className="float-right bg-primary/10 text-primary text-xs font-bold px-3 py-1.5 rounded-xl uppercase tracking-wider">
@@ -540,14 +540,14 @@ export const RepartoView = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-4">
             {productosVisibles.length === 0 && (
               <p className="col-span-full text-sm text-secondary text-center py-2">No hay productos con ese nombre.</p>
             )}
             {productosVisibles.map((prod) => (
                 <div
                   key={prod.id}
-                  className="rounded-2xl border border-primary-light/20 p-4"
+                  className="rounded-2xl border border-primary-light/20 p-3 sm:p-4"
                 >
                   <div className="flex justify-between items-start gap-2 mb-3">
                     <div className="flex items-start gap-3 min-w-0">
@@ -576,15 +576,15 @@ export const RepartoView = () => {
                   </div>
 
                   {prod.es_retornable ? (
-                    <div className="grid grid-cols-2 gap-4 md:gap-6">
-                      <div className="bg-sand-50 p-3 rounded-2xl border border-primary-light/20 flex flex-col items-center">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-sand-50 p-2 sm:p-3 rounded-2xl border border-primary-light/20 flex flex-col items-center">
                         <span className="text-[10px] md:text-xs uppercase font-bold text-secondary tracking-widest mb-2">
                           Dejás (Llenos)
                         </span>
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center gap-1.5 sm:gap-2.5">
                           <Button
                             onClick={() => updateCantidad(prod.id, 'entregado', -1)}
-                            variant="secondary" size="md" iconOnly
+                            variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                           >
                             <Minus size={18} />
                           </Button>
@@ -593,21 +593,21 @@ export const RepartoView = () => {
                           </span>
                           <Button
                             onClick={() => updateCantidad(prod.id, 'entregado', 1)}
-                            variant="secondary" size="md" iconOnly
+                            variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                           >
                             <Plus size={18} />
                           </Button>
                         </div>
                       </div>
 
-                      <div className="bg-sand-50 p-3 rounded-2xl border border-primary-light/20 flex flex-col items-center">
+                      <div className="bg-sand-50 p-2 sm:p-3 rounded-2xl border border-primary-light/20 flex flex-col items-center">
                         <span className="text-[10px] md:text-xs uppercase font-bold text-secondary tracking-widest mb-2">
                           Te Llevás (Vacíos)
                         </span>
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center gap-1.5 sm:gap-2.5">
                           <Button
                             onClick={() => updateCantidad(prod.id, 'devuelto', -1)}
-                            variant="secondary" size="md" iconOnly
+                            variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                           >
                             <Minus size={18} />
                           </Button>
@@ -616,7 +616,7 @@ export const RepartoView = () => {
                           </span>
                           <Button
                             onClick={() => updateCantidad(prod.id, 'devuelto', 1)}
-                            variant="secondary" size="md" iconOnly
+                            variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                           >
                             <Plus size={18} />
                           </Button>
@@ -628,10 +628,10 @@ export const RepartoView = () => {
                       <span className="text-xs uppercase font-bold text-secondary tracking-widest">
                         Cantidad Entregada
                       </span>
-                      <div className="flex items-center space-x-4">
+                      <div className="flex items-center gap-1.5 sm:gap-2.5">
                         <Button
                           onClick={() => updateCantidad(prod.id, 'entregado', -1)}
-                          variant="secondary" size="md" iconOnly
+                          variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                         >
                           <Minus size={18} />
                         </Button>
@@ -640,7 +640,7 @@ export const RepartoView = () => {
                         </span>
                         <Button
                           onClick={() => updateCantidad(prod.id, 'entregado', 1)}
-                          variant="secondary" size="md" iconOnly
+                          variant="secondary" size="md" iconOnly className="max-sm:h-9 max-sm:w-9"
                         >
                           <Plus size={18} />
                         </Button>
@@ -670,7 +670,7 @@ export const RepartoView = () => {
             <p className="text-xs text-secondary mb-4">
               Usá esta sección si el cliente devuelve envases sin llevar mercadería.
             </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
               {tiposEnvase.map((env) => (
                 <div
                   key={env.id}
