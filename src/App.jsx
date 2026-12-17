@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthProvider';
 import { TenantProvider } from './context/TenantProvider';
 import { BottomNav } from './components/layout/BottomNav';
 import { Sidebar } from './components/layout/Sidebar';
+import { ViajeEnCursoBanner } from './components/layout/ViajeEnCursoBanner';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { Login } from './features/auth/Login';
 import { ClientesList } from './features/clientes/ClientesList';
@@ -62,6 +63,7 @@ const RequireEmpresa = ({ adminOnly = false }) => {
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
       <main className="w-full min-h-screen">
+        <ViajeEnCursoBanner />
         <div key={location.pathname} className="anim-page">
           <Outlet />
         </div>
