@@ -11,6 +11,9 @@ import { textoEnvases } from '../../lib/envases';
 import { pesos } from '../../lib/dinero';
 import { stagger } from '../../lib/motion';
 
+// Tamaño del monto: 2.25rem como máximo, y menos si el texto es largo (relativo al ancho de la tarjeta).
+const tamanoMonto = (texto) => `min(2.25rem, ${(165 / Math.max(texto.length, 1)).toFixed(1)}cqi)`;
+
 export const PortalClienteView = () => {
   const { logout } = useContext(AuthContext);
   const { tenant } = useTenant();
@@ -42,6 +45,8 @@ export const PortalClienteView = () => {
   const handlePedirPorWhatsApp = () => {
     if (whatsappPedido) window.open(whatsappPedido, '_blank', 'noopener,noreferrer');
   };
+
+  const textoSaldo = pesos(Math.abs(cuenta?.saldo_dinero || 0));
 
   if (loading) {
     return (
@@ -81,7 +86,9 @@ export const PortalClienteView = () => {
         </div>
       </div>
 
-      <div className="p-5 w-full max-w-2xl -mt-6 space-y-5">
+      {/* relative z-10: el encabezado es `relative` y se dibuja encima de lo que no lo es; sin esto
+          tapa el borde superior del contenido que sube con el margen negativo (el aviso de saldo). */}
+      <div className="relative z-10 p-5 w-full max-w-2xl -mt-6 space-y-5">
         {cuenta?.saldo_dinero > 0 && (
           <div style={stagger(0)} className="anim-rise bg-orange-50 border border-orange-200 rounded-3xl p-5 flex items-start space-x-4 shadow-sm">
             <AlertCircle size={28} className="shrink-0 mt-0.5 text-orange-500" />
@@ -97,7 +104,7 @@ export const PortalClienteView = () => {
         )}
 
         <div className="grid grid-cols-2 gap-4 md:gap-6">
-          <div style={stagger(1)} className="anim-rise bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
+          <div style={stagger(1)} className="anim-rise bg-white rounded-3xl px-3 py-6 sm:p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
                 cuenta?.saldo_dinero > 0
@@ -112,20 +119,24 @@ export const PortalClienteView = () => {
             <p className="text-sm font-bold text-secondary uppercase tracking-widest">
               {cuenta?.saldo_dinero < 0 ? 'Saldo a Favor' : 'Mi Saldo'}
             </p>
-            <p
-              className={`text-4xl font-black mt-2 tracking-wide ${
-                cuenta?.saldo_dinero > 0
-                  ? 'text-danger'
-                  : cuenta?.saldo_dinero < 0
-                  ? 'text-success'
-                  : 'text-primary-dark'
-              }`}
-            >
-              {pesos(Math.abs(cuenta?.saldo_dinero || 0))}
-            </p>
+            {/* El monto se achica según su largo para no cortarse en la tarjeta (ej. $1.234.567,50). */}
+            <div className="w-full mt-2" style={{ containerType: 'inline-size' }}>
+              <p
+                className={`font-black tracking-tight whitespace-nowrap ${
+                  cuenta?.saldo_dinero > 0
+                    ? 'text-danger'
+                    : cuenta?.saldo_dinero < 0
+                    ? 'text-success'
+                    : 'text-primary-dark'
+                }`}
+                style={{ fontSize: tamanoMonto(textoSaldo) }}
+              >
+                {textoSaldo}
+              </p>
+            </div>
           </div>
 
-          <div style={stagger(2)} className="anim-rise bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
+          <div style={stagger(2)} className="anim-rise bg-white rounded-3xl px-3 py-6 sm:p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
               <Package size={32} />
             </div>
