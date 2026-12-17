@@ -18,6 +18,7 @@ import { textoEnvases } from '../../lib/envases';
 import { pesos } from '../../lib/dinero';
 import { productosDeLaParada } from '../../lib/productosReparto';
 import { useConfirm } from '../../components/primitives/ConfirmContext';
+import { Miniatura } from '../../components/ui/Miniatura';
 
 // Leaflet pesa: se descarga solo cuando el repartidor abre el mapa.
 const MapaRecorrido = lazy(() => import('../mapa/MapaRecorrido').then((m) => ({ default: m.MapaRecorrido })));
