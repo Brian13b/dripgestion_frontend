@@ -8,6 +8,8 @@ import { AuthContext } from '../../context/AuthContext';
 import { useTenant } from '../../context/TenantContext';
 import { portalService } from '../../api/portalService';
 import { textoEnvases } from '../../lib/envases';
+import { pesos } from '../../lib/dinero';
+import { stagger } from '../../lib/motion';
 
 export const PortalClienteView = () => {
   const { logout } = useContext(AuthContext);
@@ -81,7 +83,7 @@ export const PortalClienteView = () => {
 
       <div className="p-5 w-full max-w-2xl -mt-6 space-y-5">
         {cuenta?.saldo_dinero > 0 && (
-          <div className="bg-orange-50 border border-orange-200 rounded-3xl p-5 flex items-start space-x-4 shadow-sm">
+          <div style={stagger(0)} className="anim-rise bg-orange-50 border border-orange-200 rounded-3xl p-5 flex items-start space-x-4 shadow-sm">
             <AlertCircle size={28} className="shrink-0 mt-0.5 text-orange-500" />
             <div>
               <p className="font-bold text-orange-800 text-lg tracking-wide">
@@ -95,7 +97,7 @@ export const PortalClienteView = () => {
         )}
 
         <div className="grid grid-cols-2 gap-4 md:gap-6">
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
+          <div style={stagger(1)} className="anim-rise bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
                 cuenta?.saldo_dinero > 0
@@ -119,11 +121,11 @@ export const PortalClienteView = () => {
                   : 'text-primary-dark'
               }`}
             >
-              ${Math.abs(cuenta?.saldo_dinero || 0)}
+              {pesos(Math.abs(cuenta?.saldo_dinero || 0))}
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
+          <div style={stagger(2)} className="anim-rise bg-white rounded-3xl p-6 shadow-sm border border-primary-light/20 flex flex-col items-center text-center">
             <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
               <Package size={32} />
             </div>
@@ -179,7 +181,8 @@ export const PortalClienteView = () => {
               movimientos.map((mov, i) => (
                 <div
                   key={i}
-                  className="bg-white p-4 rounded-2xl shadow-sm border border-primary-light/20 flex justify-between items-center"
+                  style={stagger(i + 3)}
+                  className="anim-rise bg-white p-4 rounded-2xl shadow-sm border border-primary-light/20 flex justify-between items-center"
                 >
                   <div>
                     <p className="font-bold text-primary-dark tracking-wide">
@@ -191,7 +194,7 @@ export const PortalClienteView = () => {
                   </div>
                   <div className="text-right">
                     <p className="font-black text-lg text-primary-dark">
-                      ${mov.monto}
+                      {pesos(mov.monto)}
                     </p>
                     <p className="text-[10px] uppercase font-bold text-secondary">
                       {mov.tipo}

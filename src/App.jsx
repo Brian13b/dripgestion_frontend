@@ -77,8 +77,8 @@ const RequireCliente = () => {
   if (user.role?.toLowerCase() !== 'cliente') return <Navigate to="/dashboard" replace />;
 
   return (
-    <div className="min-h-screen bg-sand-200 flex justify-center selection:bg-primary-light selection:text-primary-dark">
-      <div className="w-full max-w-md bg-background min-h-screen relative shadow-2xl overflow-x-clip">
+    <div className="min-h-screen bg-background selection:bg-primary-light selection:text-primary-dark">
+      <div className="w-full min-h-screen relative overflow-x-clip">
         <Outlet />
       </div>
     </div>
