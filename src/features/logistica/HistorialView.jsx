@@ -18,7 +18,9 @@ const getFechaLocalHoy = () => {
 };
 
 export const HistorialView = () => {
-  const { user } = useContext(AuthContext);
+  const { user, puede } = useContext(AuthContext);
+  // El cierre del día es de todos los planes; filtrar por equipo y el total del mes es auditoría.
+  const conAuditoria = user?.role?.toUpperCase() === 'ADMIN' && puede('auditoria');
 
   const [movimientos, setMovimientos] = useState([]);
   const [resumenMes, setResumenMes] = useState({ efectivo: 0, transferencia: 0, fiado: 0, visitas_excepcionales: 0, cobrado_en_visitas_excepcionales: 0 });
@@ -32,7 +34,7 @@ export const HistorialView = () => {
   const [listaRecorridos, setListaRecorridos] = useState([]);
 
   useEffect(() => {
-    if (user?.role?.toUpperCase() === 'ADMIN') {
+    if (conAuditoria) {
       const cargarFiltros = async () => {
         try {
           const recorridos = await recorridoService.getAll();
@@ -48,7 +50,7 @@ export const HistorialView = () => {
       };
       cargarFiltros();
     }
-  }, [user]);
+  }, [conAuditoria]);
 
   useEffect(() => {
     const cargarDatos = async () => {
@@ -57,7 +59,7 @@ export const HistorialView = () => {
         const historialDia = await recorridoService.getHistorialPorFecha(fechaFiltro, choferFiltro, recorridoFiltro);
         setMovimientos(historialDia);
 
-        if (user?.role?.toUpperCase() === 'ADMIN') {
+        if (conAuditoria) {
           const datosMes = await recorridoService.getResumenMesActual();
           setResumenMes(datosMes);
         }
@@ -69,7 +71,7 @@ export const HistorialView = () => {
       }
     };
     cargarDatos();
-  }, [fechaFiltro, choferFiltro, recorridoFiltro, user]);
+  }, [fechaFiltro, choferFiltro, recorridoFiltro, conAuditoria]);
 
   const totalEfectivoDia = movimientos.filter(m => m.metodo_pago === 'efectivo').reduce((acc, m) => acc + m.monto_cobrado, 0);
   const totalTransferenciaDia = movimientos.filter(m => m.metodo_pago === 'transferencia').reduce((acc, m) => acc + m.monto_cobrado, 0);
@@ -101,7 +103,7 @@ export const HistorialView = () => {
           </div>
 
           {/* Filtros Admin */}
-          {user?.role?.toUpperCase() === 'ADMIN' && (
+          {conAuditoria && (
             <>
               <div className="relative rounded-2xl bg-sand-50 border border-primary-light/30 overflow-hidden w-full md:w-auto flex-1">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -138,7 +140,7 @@ export const HistorialView = () => {
         </div>
 
         {/* RECAUDACIÓN DEL MES */}
-        {user?.role?.toUpperCase() === 'ADMIN' && (
+        {conAuditoria && (
           <div className="p-1 shadow-md rounded-[22px]">
             <div className="bg-white rounded-[22px] p-5">
               <h2 className="text-lg font-bold text-primary-dark uppercase tracking-widest mb-4 flex items-center border-b border-primary-light/30 pb-3">

@@ -52,7 +52,7 @@ export const PerfilEmpresa = () => {
         <div className="space-y-4">
           <h3 className="text-sm md:text-base font-bold text-secondary uppercase tracking-widest ml-4">Panel de Control</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {(user?.role?.toUpperCase() !== 'ADMIN' || puede('auditoria')) && <MenuItem icon={Clock} title="Cierre Diario" subtitle="Historial de ventas y cobros" onClick={() => navigate('/historial')} />}
+            <MenuItem icon={Clock} title="Cierre Diario" subtitle="Historial de ventas y cobros" onClick={() => navigate('/historial')} />
             <MenuItem icon={Tag} title="Lista de Precios" subtitle="Configurar catálogo y valores" onClick={() => navigate('/precios')} />
             {user?.role?.toUpperCase() === 'ADMIN' && (
               <>

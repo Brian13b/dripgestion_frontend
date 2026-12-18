@@ -53,7 +53,7 @@ const SectionLabel = ({ text, collapsed }) => {
 };
 
 export const Sidebar = ({ collapsed, onToggleCollapse }) => {
-  const { user, logout, puede } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
   const { tenant } = useContext(TenantContext);
   const navigate = useNavigate();
 
@@ -105,9 +105,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
         <SidebarItem to="/clientes" matchPrefixes={['/clientes']} icon={Users} label="Clientes" collapsed={collapsed} />
         <SidebarItem to="/recorridos" icon={MapPin} label="Rutas y Repartos" collapsed={collapsed} matchPrefixes={['/recorridos', '/reparto']} />
         <SidebarItem to="/calendario" icon={CalendarDays} label="Calendario" collapsed={collapsed} />
-        {(!isAdmin || puede('auditoria')) && (
-          <SidebarItem to="/historial" icon={History} label="Historial del Día" collapsed={collapsed} />
-        )}
+        <SidebarItem to="/historial" icon={History} label="Historial del Día" collapsed={collapsed} />
 
         {isAdmin && (
           <>
