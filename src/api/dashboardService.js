@@ -6,6 +6,9 @@ export const dashboardService = {
     const response = await api.get('/dashboard/resumen', { params });
     return response.data;
   },
+
+  // Métricas y reportes con comparativo de meses: función del plan.
+  getMetricas: async (params) => (await api.get('/dashboard/metricas', { params })).data,
 };
 
 export const miDiaService = {

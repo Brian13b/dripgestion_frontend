@@ -22,7 +22,7 @@ const MenuItem = ({ icon: Icon, title, subtitle, onClick, danger }) => (
 );
 
 export const PerfilEmpresa = () => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout, puede } = useContext(AuthContext);
   const tenant = useTenant();
   const navigate = useNavigate();
 
@@ -52,12 +52,12 @@ export const PerfilEmpresa = () => {
         <div className="space-y-4">
           <h3 className="text-sm md:text-base font-bold text-secondary uppercase tracking-widest ml-4">Panel de Control</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            <MenuItem icon={Clock} title="Cierre Diario" subtitle="Historial de ventas y cobros" onClick={() => navigate('/historial')} />
+            {(user?.role?.toUpperCase() !== 'ADMIN' || puede('auditoria')) && <MenuItem icon={Clock} title="Cierre Diario" subtitle="Historial de ventas y cobros" onClick={() => navigate('/historial')} />}
             <MenuItem icon={Tag} title="Lista de Precios" subtitle="Configurar catálogo y valores" onClick={() => navigate('/precios')} />
             {user?.role?.toUpperCase() === 'ADMIN' && (
               <>
                 <MenuItem icon={Settings} title="Configuración" subtitle="Empresa, logo y seguridad" onClick={() => navigate('/configuracion')} />
-                <MenuItem icon={Activity} title="Métricas y Reportes" subtitle="Gráficos y estadísticas" onClick={() => navigate('/metricas')} />
+                {puede('metricas') && <MenuItem icon={Activity} title="Métricas y Reportes" subtitle="Gráficos y estadísticas" onClick={() => navigate('/metricas')} />}
                 <MenuItem icon={Users} title="Mi Equipo" subtitle="Gestionar repartidores" onClick={() => navigate('/equipo')} />
               </>
             )}

@@ -73,6 +73,14 @@ const RequireEmpresa = ({ adminOnly = false }) => {
   );
 };
 
+// Rutas que dependen del plan de la empresa. `soloAdmin`: el repartidor igual pasa (ve lo suyo).
+const RequireFuncion = ({ funcion, soloAdmin = false }) => {
+  const { user, puede } = useContext(AuthContext);
+  const esAdmin = user?.role?.toLowerCase() === 'admin';
+  if ((esAdmin || !soloAdmin) && !puede(funcion)) return <Navigate to="/dashboard" replace />;
+  return <Outlet />;
+};
+
 const RequireCliente = () => {
   const { user } = useContext(AuthContext);
   if (!user) return <Navigate to="/login" replace />;
@@ -112,9 +120,13 @@ function AppRoutes() {
         <Route path="/calendario" element={<CalendarioView />} />
         <Route path="/reparto/:id" element={<RepartoView />} />
         <Route path="/reparto/resumen" element={<ResumenReparto />} />
-        <Route path="/historial" element={<HistorialView />} />
+        <Route element={<RequireFuncion funcion="auditoria" soloAdmin />}>
+          <Route path="/historial" element={<HistorialView />} />
+        </Route>
         <Route path="/perfil" element={<PerfilEmpresa />} />
-        <Route path="/metricas" element={<MetricasView />} />
+        <Route element={<RequireFuncion funcion="metricas" />}>
+          <Route path="/metricas" element={<MetricasView />} />
+        </Route>
       </Route>
 
       {/* Rutas Privadas: EMPRESA (Solo Administradores) */}

@@ -5,6 +5,7 @@ import { AuthContext } from './AuthContext';
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [acceso, setAcceso] = useState(null);
 
   const checkAuth = useCallback(async () => {
     const token = authService.getToken();
@@ -12,6 +13,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const userData = await authService.getMe();
         setUser(userData);
+        setAcceso(await authService.getPlan().catch(() => null));
       } catch {
         authService.logout();
       }
@@ -28,16 +30,21 @@ export const AuthProvider = ({ children }) => {
     await authService.login(username, password, tenantId);
     const userData = await authService.getMe();
     setUser(userData);
+    setAcceso(await authService.getPlan().catch(() => null));
     return userData;
   };
 
   const logout = () => {
     authService.logout();
     setUser(null);
+    setAcceso(null);
   };
 
+  // Mientras no se conoce el plan se deja pasar: el servidor es quien bloquea de verdad.
+  const puede = (funcion) => !acceso || acceso.funciones.includes(funcion);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, checkAuth }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, checkAuth, acceso, puede }}>
       {!loading && children}
     </AuthContext.Provider>
   );

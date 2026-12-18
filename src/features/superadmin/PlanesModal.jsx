@@ -6,22 +6,30 @@ import { LoadingState } from '../../components/primitives/StateBlock';
 import { suscripcionService } from '../../api/suscripcionService';
 import { notify } from '../../lib/notify';
 
+const FUNCIONES = [
+  { clave: 'auditoria', nombre: 'Auditoría de caja' },
+  { clave: 'metricas', nombre: 'Métricas' },
+  { clave: 'portal', nombre: 'Portal del cliente' },
+  { clave: 'marca', nombre: 'Logo y colores' },
+];
+
 const aFormulario = (p) => ({
   nombre: p.nombre, precio: String(p.precio), max_repartidores: p.max_repartidores ? String(p.max_repartidores) : '', activo: p.activo,
+  funciones: p.funciones || [],
 });
 
 const PlanFila = ({ plan, onGuardado }) => {
   const nuevo = !plan;
-  const [f, setF] = useState(plan ? aFormulario(plan) : { nombre: '', precio: '', max_repartidores: '', activo: true });
+  const [f, setF] = useState(plan ? aFormulario(plan) : { nombre: '', precio: '', max_repartidores: '', activo: true, funciones: [] });
   const [guardando, setGuardando] = useState(false);
 
   const guardar = async () => {
     setGuardando(true);
     try {
-      const datos = { nombre: f.nombre, precio: Number(f.precio), max_repartidores: f.max_repartidores ? Number(f.max_repartidores) : null };
+      const datos = { nombre: f.nombre, precio: Number(f.precio), max_repartidores: f.max_repartidores ? Number(f.max_repartidores) : null, funciones: f.funciones };
       if (nuevo) {
         await suscripcionService.crearPlan(datos);
-        setF({ nombre: '', precio: '', max_repartidores: '', activo: true });
+        setF({ nombre: '', precio: '', max_repartidores: '', activo: true, funciones: [] });
       } else {
         await suscripcionService.editarPlan(plan.id, { ...datos, activo: f.activo });
       }
@@ -53,6 +61,19 @@ const PlanFila = ({ plan, onGuardado }) => {
           <input type="checkbox" checked={f.activo} onChange={(e) => setF({ ...f, activo: e.target.checked })} /> Activo
         </label>
       ) : <span />}
+      <fieldset className="col-span-2 md:col-span-full flex flex-wrap gap-x-4 gap-y-1 border-0 p-0 m-0">
+        <legend className="text-xs font-bold text-secondary uppercase mb-1">Incluye además de lo básico</legend>
+        {FUNCIONES.map(({ clave, nombre }) => (
+          <label key={clave} className="flex items-center gap-2 text-sm font-semibold text-primary-dark">
+            <input
+              type="checkbox"
+              checked={f.funciones.includes(clave)}
+              onChange={(e) => setF({ ...f, funciones: e.target.checked ? [...f.funciones, clave] : f.funciones.filter((x) => x !== clave) })}
+            />
+            {nombre}
+          </label>
+        ))}
+      </fieldset>
       <Button variant={nuevo ? 'dark' : 'soft'} size="md" onClick={guardar} disabled={guardando || !f.nombre || f.precio === ''} leftIcon={nuevo ? <Plus size={16} /> : undefined}>
         {nuevo ? 'Agregar' : 'Guardar'}
       </Button>
@@ -79,7 +100,7 @@ export const PlanesModal = ({ onClose, onCambio }) => {
       <ModalHeader title="Planes" subtitle="Precios y límites que se cobran a las distribuidoras" onClose={onClose} />
       <div className="p-5 overflow-y-auto flex-1 space-y-3">
         {!planes ? <LoadingState label="Cargando planes..." /> : planes.map((p) => (
-          <PlanFila key={`${p.id}-${p.precio}-${p.nombre}-${p.activo}-${p.max_repartidores}`} plan={p} onGuardado={recargar} />
+          <PlanFila key={`${p.id}-${p.precio}-${p.nombre}-${p.activo}-${p.max_repartidores}-${(p.funciones || []).join()}`} plan={p} onGuardado={recargar} />
         ))}
         {planes && <PlanFila onGuardado={recargar} />}
       </div>

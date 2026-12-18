@@ -32,7 +32,7 @@ export const MetricasView = () => {
           params.anio_b = anioB;
         }
 
-        setData(await dashboardService.getResumen(params));
+        setData(await dashboardService.getMetricas(params));
       } catch (error) {
         console.error("Error cargando métricas:", error);
         notify.error(error, 'No se pudieron cargar las métricas');

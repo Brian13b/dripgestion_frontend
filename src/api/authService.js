@@ -31,6 +31,9 @@ export const authService = {
     return response.data;
   },
 
+  // Qué funciones incluye el plan de la empresa (sin plan asignado: todas).
+  getPlan: async () => (await api.get('/auth/me/plan')).data,
+
   getToken: () => localStorage.getItem('token'),
 
   changePassword: async (currentPassword, newPassword) => {

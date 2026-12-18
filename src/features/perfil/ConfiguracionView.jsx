@@ -2,15 +2,18 @@ import { PageHeader, HeaderAction } from '../../components/primitives/PageHeader
 import { PageContent } from '../../components/primitives/PageContent';
 import { SegmentedControl } from '../../components/primitives/SegmentedControl';
 import { Button } from '../../components/primitives/Button';
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useContext } from 'react';
 import { useTenant } from '../../context/TenantContext';
 import { ArrowLeft, Store, Palette, Shield, Save, Image as ImageIcon, Type } from 'lucide-react';
 import { notify } from '../../lib/notify';
 import { tenantService } from '../../api/tenantService';
+import { AuthContext } from '../../context/AuthContext';
 import { authService } from '../../api/authService'
 
 export const ConfiguracionView = () => {
   const { tenant, actualizarLogoEnContexto, actualizarTenant } = useTenant();
+  const { puede } = useContext(AuthContext);
+  const conMarca = puede('marca');
   const [activeTab, setActiveTab] = useState('general');
   const [isSaving, setIsSaving] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -62,7 +65,11 @@ export const ConfiguracionView = () => {
   const handleGuardar = async () => {
     setIsSaving(true);
     try {
-      await tenantService.updateConfig(formData);
+      // Sin la función "marca" en el plan, el servidor rechaza tipografía y colores: no se mandan.
+      const datosEmpresa = Object.fromEntries(
+        Object.entries(formData).filter(([clave]) => clave === 'nombre' || clave === 'whatsapp' || clave === 'pedidos_activos'),
+      );
+      await tenantService.updateConfig(conMarca ? formData : datosEmpresa);
       actualizarTenant({ pedidos_activos: formData.pedidos_activos });
       notify.success('Configuración guardada exitosamente');
       
@@ -143,6 +150,12 @@ export const ConfiguracionView = () => {
           {activeTab === 'apariencia' && (
             <div className="space-y-8 anim-page">
               <h2 className="text-2xl font-bold text-primary-dark border-b border-primary-light/20 pb-4 flex items-center"><Palette className="mr-3 text-primary"/> Branding Visual</h2>
+              {!conMarca && (
+                <p className="max-w-xl rounded-2xl bg-sand-100 border border-sand-200 p-4 text-sm font-semibold text-primary-dark">
+                  Tu plan no incluye personalizar el logo, la tipografía y los colores. Consultá para cambiar de plan.
+                </p>
+              )}
+              <fieldset disabled={!conMarca} className="space-y-8 min-w-0 border-0 p-0 m-0 disabled:opacity-50">
               
               <div className="p-5 bg-sand-50 border border-primary-light/30 rounded-3xl flex flex-col md:flex-row items-center gap-6 max-w-xl">
                 <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-md border-2 border-primary-light/20 overflow-hidden shrink-0">
@@ -206,6 +219,7 @@ export const ConfiguracionView = () => {
                   ))}
                 </div>
               </div>
+              </fieldset>
             </div>
           )}
 
