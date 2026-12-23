@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { borrarCacheApi } from '../lib/datosLocales';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
 
@@ -27,7 +28,8 @@ api.interceptors.response.use(
 
     if (error.response && error.response.status === 401 && !isLoginRequest) {
       localStorage.removeItem('token');
-      window.location.href = '/login'; 
+      // Se espera el borrado: al cambiar de página se cortaría.
+      borrarCacheApi().finally(() => { window.location.href = '/login'; });
     }
 
     return Promise.reject(error);

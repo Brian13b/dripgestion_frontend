@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { authService } from '../api/authService';
 import { AuthContext } from './AuthContext';
+import { registrarUsuario } from '../lib/datosLocales';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -12,6 +13,7 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       try {
         const userData = await authService.getMe();
+        registrarUsuario(userData.id);
         setUser(userData);
         setAcceso(await authService.getPlan().catch(() => null));
       } catch {
@@ -29,6 +31,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password, tenantId) => {
     await authService.login(username, password, tenantId);
     const userData = await authService.getMe();
+    registrarUsuario(userData.id);
     setUser(userData);
     setAcceso(await authService.getPlan().catch(() => null));
     return userData;

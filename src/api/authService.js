@@ -1,4 +1,5 @@
 import api from './axios';
+import { borrarCacheApi } from '../lib/datosLocales';
 
 export const authService = {
   login: async (username, password, tenantId = null) => {
@@ -14,6 +15,8 @@ export const authService = {
       headers['X-Tenant-ID'] = tenantId;
     }
 
+    // Antes de pedir nada: sin señal, la app respondería con lo guardado del usuario anterior.
+    await borrarCacheApi();
     const response = await api.post('/auth/login/access-token', params, { headers });
     
     if (response.data.access_token) {
@@ -24,6 +27,7 @@ export const authService = {
 
   logout: () => {
     localStorage.removeItem('token');
+    borrarCacheApi();
   },
 
   getMe: async () => {
