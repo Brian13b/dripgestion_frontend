@@ -1,7 +1,7 @@
 // Se corre con:  node --test src/lib/
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { borrarCacheApi, registrarUsuario } from './datosLocales.js';
+import { borrarCacheApi, registrarUsuario, soltarAvisos } from './datosLocales.js';
 
 let guardado;
 let cachesBorradas;
@@ -49,4 +49,33 @@ test('la primera vez no borra nada: puede haber un recorrido en curso de antes d
   localStorage.setItem('t_3_viaje_activo', '{}');
   registrarUsuario(1);
   assert.equal(localStorage.getItem('t_3_viaje_activo'), '{}');
+});
+
+const conNavegador = (serviceWorker) =>
+  Object.defineProperty(globalThis, 'navigator', { value: { serviceWorker }, configurable: true });
+
+test('soltar los avisos da de baja la suscripción del dispositivo', async () => {
+  let dadoDeBaja = false;
+  const suscripcion = { unsubscribe: async () => { dadoDeBaja = true; } };
+  conNavegador({ getRegistration: async () => ({ pushManager: { getSubscription: async () => suscripcion } }) });
+  await soltarAvisos();
+  assert.equal(dadoDeBaja, true);
+});
+
+test('soltar los avisos no falla sin service worker ni si el navegador da error', async () => {
+  conNavegador(undefined);
+  await soltarAvisos();
+  conNavegador({ getRegistration: async () => { throw new Error('bloqueado'); } });
+  await soltarAvisos();
+});
+
+test('si entra otra persona se sueltan los avisos; la misma persona los conserva', async () => {
+  let bajas = 0;
+  const suscripcion = { unsubscribe: async () => { bajas += 1; } };
+  conNavegador({ getRegistration: async () => ({ pushManager: { getSubscription: async () => suscripcion } }) });
+  await registrarUsuario(1);
+  await registrarUsuario(1);
+  assert.equal(bajas, 0);
+  await registrarUsuario(2);
+  assert.equal(bajas, 1);
 });

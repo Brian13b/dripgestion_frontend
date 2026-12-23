@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { authService } from '../api/authService';
 import { AuthContext } from './AuthContext';
-import { registrarUsuario } from '../lib/datosLocales';
+import { registrarUsuario, soltarAvisos } from '../lib/datosLocales';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -37,7 +37,9 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
+  // Solo al salir a propósito: si la sesión vence, quien reparte conserva sus avisos.
   const logout = () => {
+    soltarAvisos();
     authService.logout();
     setUser(null);
     setAcceso(null);
